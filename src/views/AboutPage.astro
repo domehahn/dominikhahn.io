@@ -36,7 +36,7 @@ const h =
         interests: 'Technische Interessen',
         principles: 'Wie ich arbeite',
         competencies: 'Ausgewählte Kompetenzen',
-        projects: 'Eigene Projekte',
+        projects: 'Success Stories',
         desc: 'Dominik Hahn, Senior DevSecOps Engineer & Software Architect (M.Sc., CPSA-F): Agentic AI, Software Engineering, DevSecOps und digitale Lösungen.',
       }
     : {
@@ -46,7 +46,7 @@ const h =
         interests: 'Technical interests',
         principles: 'How I work',
         competencies: 'Selected competencies',
-        projects: 'Own projects',
+        projects: 'Success stories',
         desc: 'Dominik Hahn, Senior DevSecOps Engineer & Software Architect (M.Sc., CPSA-F): agentic AI, software engineering, DevSecOps and digital solutions.',
       };
 const origin = (Astro.site ?? new URL('https://dominikhahn.io')).origin;
@@ -140,7 +140,10 @@ const origin = (Astro.site ?? new URL('https://dominikhahn.io')).origin;
             <h2 id="own-projects" class="font-display text-2xl font-semibold sm:text-3xl">
               {h.projects}
             </h2>
-            <a href={localizePath('/projects', lang)} class="inline-flex items-center gap-1.5 font-semibold text-accent hover:underline">
+            <a
+              href={localizePath('/success-stories', lang)}
+              class="inline-flex items-center gap-1.5 font-semibold text-accent hover:underline"
+            >
               {t('cta.allProjects')}
               <ArrowRight size={16} aria-hidden="true" />
             </a>

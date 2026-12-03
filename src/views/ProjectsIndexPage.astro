@@ -17,7 +17,7 @@ const t = useTranslations(lang);
 const projects = await getProjects(lang);
 const crumbs = [
   { name: t('nav.home'), href: localizePath('/', lang) },
-  { name: t('projects.title'), href: localizePath('/projects', lang) },
+  { name: t('projects.title'), href: localizePath('/success-stories', lang) },
 ];
 const origin = (Astro.site ?? new URL('https://dominikhahn.io')).origin;
 
@@ -34,7 +34,7 @@ const technologies = [...techMap.entries()].sort((a, b) => a[1].localeCompare(b[
   lang={lang}
   title={t('projects.title')}
   description={t('projects.description')}
-  alternates={{ [otherLocale(lang)]: localizePath('/projects', otherLocale(lang)) }}
+  alternates={{ [otherLocale(lang)]: localizePath('/success-stories', otherLocale(lang)) }}
   structuredData={[
     {
       '@type': 'CollectionPage',
@@ -42,7 +42,7 @@ const technologies = [...techMap.entries()].sort((a, b) => a[1].localeCompare(b[
       hasPart: projects.map((p) => ({
         '@type': 'CreativeWork',
         name: p.data.title,
-        url: new URL(localizePath(`/projects/${p.data.slug}`, lang), origin).href,
+        url: new URL(localizePath(`/success-stories/${p.data.slug}`, lang), origin).href,
       })),
     },
     breadcrumbSchema(crumbs, origin),

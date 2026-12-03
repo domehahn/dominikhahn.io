@@ -6,6 +6,8 @@ export const projectCategories = {
   product: { de: 'Produkt', en: 'Product' },
   'open-source': { de: 'Open Source', en: 'Open Source' },
   'agentic-ai': { de: 'Agentic AI', en: 'Agentic AI' },
+  'software-engineering': { de: 'Software Engineering', en: 'Software Engineering' },
+  'software-architecture': { de: 'Softwarearchitektur & Modernisierung', en: 'Software architecture & modernization' },
   devsecops: { de: 'DevSecOps', en: 'DevSecOps' },
   infrastructure: { de: 'Infrastruktur & GitOps', en: 'Infrastructure & GitOps' },
   tooling: { de: 'Engineering-Tools', en: 'Engineering Tools' },
@@ -22,6 +24,7 @@ export const projectStatuses = {
   beta: { de: 'Beta', en: 'Beta' },
   active: { de: 'Aktiv', en: 'Active' },
   stable: { de: 'Stabil', en: 'Stable' },
+  completed: { de: 'Abgeschlossen', en: 'Completed' },
   archived: { de: 'Archiviert', en: 'Archived' },
 } as const satisfies Record<string, { de: string; en: string }>;
 

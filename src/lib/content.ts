@@ -21,7 +21,7 @@ export async function getProjects(lang: Locale): Promise<Project[]> {
 }
 
 export function projectUrl(project: Project): string {
-  return localizePath(`/projects/${project.data.slug}`, project.data.language);
+  return localizePath(`/success-stories/${project.data.slug}`, project.data.language);
 }
 
 /** Finds the translation of a project in the other language via translationKey. */

@@ -44,6 +44,13 @@ function draftSlugs(collection: 'projects'): { lang: string; slug: string }[] {
   return out;
 }
 
+function publishedSlugs(collection: 'projects', lang: string): string[] {
+  return readdirSync(path.join(contentRoot, collection, lang))
+    .map((file) => readFileSync(path.join(contentRoot, collection, lang, file), 'utf8'))
+    .filter((src) => /^draft:\s*false\s*$/m.test(src) && !/^visibility:\s*private\s*$/m.test(src))
+    .map((src) => /^slug:\s*(\S+)/m.exec(src)?.[1] ?? '');
+}
+
 let pages: { file: string; route: string; html: HTMLElement; raw: string }[] = [];
 
 beforeAll(() => {
@@ -59,15 +66,20 @@ beforeAll(() => {
 describe('required routes', () => {
   const routes = [
     '/', '/about', '/services', '/services/agentic-ai', '/services/software-engineering', '/services/devsecops', '/services/digital-solutions',
-    '/projects', '/contact', '/impressum', '/datenschutz', '/404',
-    '/en', '/en/about', '/en/services', '/en/services/agentic-ai', '/en/projects', '/en/contact',
+    '/success-stories', '/contact', '/impressum', '/datenschutz', '/404',
+    '/en', '/en/about', '/en/services', '/en/services/agentic-ai', '/en/success-stories', '/en/contact',
     '/sitemap-index.xml', '/robots.txt', '/_headers',
   ];
   it.each(routes)('%s exists', (r) => expect(resolveRoute(r)).toBe(true));
-  it('has at least one project detail page per language', () => {
-    for (const prefix of ['/projects/', '/en/projects/']) {
-      expect(pages.some((p) => p.route.startsWith(prefix) && p.route.split('/').length === prefix.split('/').length)).toBe(true);
+  it('builds one detail page per published success story and language', () => {
+    for (const lang of ['de', 'en']) {
+      const prefix = lang === 'de' ? '/success-stories/' : '/en/success-stories/';
+      const built = pages.filter((p) => p.route.startsWith(prefix) && p.route.split('/').length === prefix.split('/').length).length;
+      expect(built, lang).toBe(publishedSlugs('projects', lang).length);
     }
+  });
+  it('no longer builds the old /projects routes', () => {
+    for (const r of ['/projects', '/en/projects']) expect(resolveRoute(r), r).toBe(false);
   });
 });
 
@@ -77,8 +89,8 @@ describe('draft exclusion', () => {
   });
   it.each(draftSlugs('projects').map((d) => ['projects', d] as const))(
     'does not build draft %s %o',
-    (collection, d) => {
-      const route = `${d.lang === 'de' ? '' : '/en'}/${collection}/${d.slug}`;
+    (_collection, d) => {
+      const route = `${d.lang === 'de' ? '' : '/en'}/success-stories/${d.slug}`;
       expect(resolveRoute(route), route).toBe(false);
       for (const p of pages) expect(p.raw.includes(`href="${route}"`), `${p.route} links to draft ${route}`).toBe(false);
     },
@@ -216,7 +228,7 @@ describe('sitemap and external blog', () => {
     const sm = xml.parse(readFileSync(path.join(dist, 'sitemap-0.xml'), 'utf8'));
     const urls: string[] = [sm.urlset.url].flat().map((u: { loc: string }) => u.loc);
     expect(urls).toContain('https://dominikhahn.io/');
-    expect(urls).toContain('https://dominikhahn.io/en/projects');
+    expect(urls).toContain('https://dominikhahn.io/en/success-stories');
     expect(urls.some((u) => u.includes('/blog'))).toBe(false);
     expect(urls.some((u) => u.includes('404'))).toBe(false);
   });

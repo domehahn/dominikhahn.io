@@ -18,11 +18,48 @@ pnpm new project --lang de --title "Mein Projekt" [--category open-source]
 
 Then: `pnpm dev`, write, set `draft: false` when ready, open a PR. CI validates schema and the build.
 
-## Project frontmatter
+## Success stories (project frontmatter)
 
-`title`, `slug`, `description`, `status` (`concept` · `research` · `development` · `beta` · `active` · `stable` · `archived`), `category` (`src/config/taxonomy.ts`), `draft`, `language` are required. Optional: `subtitle`, `summary`, `visibility` (`private` entries are never rendered — but keep confidential details out of the repo anyway), `featured`, `order`, `technologies`, `highlights`, `logo`/`logoAlt`, `coverImage`/`coverImageAlt`, `gallery`, `websiteUrl`, `repositoryUrl` (public repos only), `documentationUrl`, `startDate`, `lastUpdated`, `version`, `independentBrand`, `translationKey`, `seo`.
+The `projects` collection is shown as **Success Stories** at `/success-stories` (`/en/success-stories`). Nothing is published until an entry has `draft: false`; until then the page shows an empty state and the homepage section is hidden.
 
-The draft projects in `src/content/projects/de` (Enterprise SDD, AI Agent Communication Kit, …) are placeholders: fill in verified details, then set `draft: false`.
+Required: `title`, `slug`, `description`, `status` (`concept` · `research` · `development` · `beta` · `active` · `stable` · `completed` · `archived`), `category` (`src/config/taxonomy.ts`), `draft`, `language`.
+
+Story fields (rendered as Challenge / Solution / Outcome cards and in the sidebar):
+
+| Field             | Notes                                                                                                     |
+| ----------------- | --------------------------------------------------------------------------------------------------------- |
+| `client.industry` | required when `client` is set, e.g. `Finanzdienstleistung`                                                |
+| `client.name`     | only with the client's permission; leave out to stay anonymized                                           |
+| `engagement`      | `client` (DH Agentic Consulting client project) · `employer` (work as an employee) · `own`; default `own` |
+| `challenge`       | initial situation                                                                                         |
+| `solution`        | what was built or changed                                                                                 |
+| `results`         | list of verifiable outcomes; no estimated metrics                                                         |
+| `testimonial`     | `{ quote, author, role?, approved: true }`, only with written approval of the quoted person               |
+
+Other optional fields: `subtitle`, `summary`, `visibility` (`private` entries are never rendered), `featured`, `order`, `technologies`, `highlights`, `logo`/`logoAlt`, `coverImage`/`coverImageAlt`, `gallery`, `websiteUrl`, `repositoryUrl` (public repos only), `documentationUrl`, `startDate`, `lastUpdated`, `version`, `independentBrand`, `translationKey`, `seo`.
+
+Example:
+
+```yaml
+title: 'DevSecOps-Plattform für ein Großunternehmen'
+slug: devsecops-plattform
+description: 'Reproduzierbare Kubernetes-Plattform und abgesicherte CI/CD-Pipelines.'
+status: completed
+category: devsecops
+technologies: [Kubernetes, Terraform, GitLab CI/CD]
+client:
+  industry: 'Versicherung'
+engagement: client
+challenge: '…'
+solution: '…'
+results: ['…', '…']
+featured: true
+draft: false
+language: de
+translationKey: story-devsecops-platform
+```
+
+The draft entries in `src/content/projects/de` (own products such as Enterprise SDD, plus SQUORA and dominikhahn.io) stay unpublished.
 
 ## MDX components
 

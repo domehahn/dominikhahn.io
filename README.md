@@ -40,7 +40,7 @@ scripts/                  Brand asset derivation, content scaffolding, readiness
 src/assets/brand/         Web-ready logo variants (derived losslessly)
 src/components/           UI, layout, SEO, project and MDX components
 src/config/               Site, legal, profile, services, taxonomy — edit content here
-src/content/projects/{de,en}/   MDX content (the blog is external: agenticstack.eu)
+src/content/projects/{de,en}/   Success stories as MDX (the blog is external: agenticstack.eu)
 src/i18n/                 UI strings and locale routing helpers
 src/pages/                Routes (thin wrappers) — German at root, English under /en
 src/views/                Page implementations shared by both languages
@@ -52,7 +52,7 @@ tests/{unit,content,dist,e2e}/
 
 - [docs/architecture.md](docs/architecture.md) — structure, routing, i18n, search, rendering decisions
 - [docs/branding.md](docs/branding.md) — logo usage, design tokens, contrast, themes
-- [docs/content-authoring.md](docs/content-authoring.md) — writing articles, projects, series, updates
+- [docs/content-authoring.md](docs/content-authoring.md) — writing success stories
 - [docs/deployment.md](docs/deployment.md) — Cloudflare setup, environments, DNS, rollback, caching
 - [docs/legal-configuration.md](docs/legal-configuration.md) — Impressum/Datenschutz configuration and go-live gate
 - [SECURITY.md](SECURITY.md) — security model, headers, supply chain, reporting
