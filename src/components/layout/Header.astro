@@ -1,7 +1,7 @@
 ---
-import { Menu, Moon, Search, Sun, X, Languages } from '@lucide/astro';
+import { Menu, Moon, Search, Sun, X, Languages, ExternalLink } from '@lucide/astro';
 import Logo from '~/components/ui/Logo.astro';
-import { mainNav, isActive } from './nav';
+import { mainNav, isActive, navHref } from './nav';
 import { useTranslations } from '~/i18n/ui';
 import { localizePath, otherLocale, routeFromUrl, stripLocale } from '~/i18n/routing';
 import type { Locale } from '~/config/site';
@@ -37,11 +37,13 @@ const langHref = switchHref ?? localizePath('/', other);
     <nav aria-label={t('nav.main')} class="hidden lg:block">
       <ul class="flex items-center gap-1">
         {mainNav.map((item) => {
-          const active = isActive(current, item.path);
+          const active = !item.external && isActive(current, item.path);
           return (
             <li>
               <a
-                href={localizePath(item.path, lang)}
+                href={navHref(item, lang)}
+                target={item.external ? '_blank' : undefined}
+                rel={item.external ? 'noopener noreferrer' : undefined}
                 aria-current={active ? 'page' : undefined}
                 class:list={[
                   'relative rounded-md px-3 py-2 text-[0.9375rem] font-medium transition-colors hover:text-accent',
@@ -51,6 +53,8 @@ const langHref = switchHref ?? localizePath('/', other);
                 ]}
               >
                 {t(item.key)}
+                {item.external && <ExternalLink size={14} class="ml-1 inline-block align-[-1px]" aria-hidden="true" />}
+                {item.external && <span class="sr-only">{t('common.externalLink')}</span>}
               </a>
             </li>
           );
@@ -111,11 +115,13 @@ const langHref = switchHref ?? localizePath('/', other);
     <nav aria-label={t('nav.main')} class="container-page py-4">
       <ul class="flex flex-col">
         {mainNav.map((item) => {
-          const active = isActive(current, item.path);
+          const active = !item.external && isActive(current, item.path);
           return (
             <li>
               <a
-                href={localizePath(item.path, lang)}
+                href={navHref(item, lang)}
+                target={item.external ? '_blank' : undefined}
+                rel={item.external ? 'noopener noreferrer' : undefined}
                 aria-current={active ? 'page' : undefined}
                 class:list={[
                   'flex min-h-12 items-center border-b border-line py-3 font-display text-lg font-medium',
@@ -123,6 +129,8 @@ const langHref = switchHref ?? localizePath('/', other);
                 ]}
               >
                 {t(item.key)}
+                {item.external && <ExternalLink size={14} class="ml-1 inline-block align-[-1px]" aria-hidden="true" />}
+                {item.external && <span class="sr-only">{t('common.externalLink')}</span>}
               </a>
             </li>
           );

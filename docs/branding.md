@@ -54,3 +54,7 @@ Subtle technical grid backgrounds (masked), thin borders, generous whitespace, c
 ## Themes
 
 `public/theme-init.js` runs synchronously in `<head>`: stored choice (`localStorage.theme`) → else `prefers-color-scheme`. This prevents a flash of the wrong theme. The toggle persists the choice; without a stored choice the site follows OS changes live. Code blocks use Shiki dual themes (`github-light-high-contrast` / `github-dark-dimmed`), Mermaid re-renders with a matching theme on toggle.
+
+## Third-party marks
+
+The only third-party mark on the site is the **GitHub mark** (Octicons `mark-github`, MIT) in `src/components/ui/GitHubIcon.astro`. It is used only to link to the owner's GitHub profile, as GitHub's logo guidelines permit, and takes the current text colour. All other icons come from Lucide.

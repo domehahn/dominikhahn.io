@@ -6,12 +6,11 @@ const pages = [
   '/services',
   '/services/agentic-ai',
   '/projects',
-  '/blog',
   '/contact',
   '/impressum',
   '/datenschutz',
   '/en',
-  '/en/blog',
+  '/en/projects',
 ];
 
 test.describe('pages render', () => {
@@ -40,9 +39,9 @@ test.describe('pages render', () => {
 test.describe('navigation', () => {
   test('desktop navigation marks the current page', async ({ page, isMobile }) => {
     test.skip(isMobile, 'desktop only');
-    await page.goto('/blog');
+    await page.goto('/services');
     const current = page.locator('header nav:visible a[aria-current="page"]');
-    await expect(current).toHaveText('Blog');
+    await expect(current).toHaveText('Leistungen');
     await page.locator('header nav:visible').getByRole('link', { name: 'Projekte' }).click();
     await expect(page).toHaveURL(/\/projects$/);
   });
@@ -88,9 +87,9 @@ test.describe('language switching', () => {
     await expect(page).toHaveURL(/\/services\/devsecops$/);
   });
 
-  test('blog posts switch to their linked translation', async ({ page }) => {
-    await page.goto('/blog/wie-diese-website-gebaut-ist');
+  test('project pages switch to their linked translation', async ({ page }) => {
+    await page.goto('/projects/dominikhahn-io');
     await page.locator('[data-lang-switch]').click();
-    await expect(page).toHaveURL(/\/en\/blog\/how-this-website-is-built$/);
+    await expect(page).toHaveURL(/\/en\/projects\/dominikhahn-io$/);
   });
 });

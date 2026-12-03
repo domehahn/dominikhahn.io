@@ -1,9 +1,9 @@
 ---
-import { CodeXml, BriefcaseBusiness, ExternalLink } from '@lucide/astro';
+import { BriefcaseBusiness, ExternalLink } from '@lucide/astro';
+import GitHubIcon from '~/components/ui/GitHubIcon.astro';
 import Logo from '~/components/ui/Logo.astro';
-import { mainNav } from './nav';
+import { mainNav, navHref } from './nav';
 import { useTranslations } from '~/i18n/ui';
-import { localizePath } from '~/i18n/routing';
 import { configuredSocial, site, type Locale } from '~/config/site';
 
 export interface Props {
@@ -12,8 +12,8 @@ export interface Props {
 const { lang } = Astro.props;
 const t = useTranslations(lang);
 const year = new Date().getFullYear();
-// Generic icons on purpose: no third-party brand marks are bundled.
-const icons = { github: CodeXml, linkedin: BriefcaseBusiness } as const;
+// GitHub uses its official mark; other profiles fall back to generic icons.
+const icons = { github: GitHubIcon, linkedin: BriefcaseBusiness } as const;
 ---
 
 <footer class="mt-24 border-t border-line bg-bg-subtle">
@@ -32,8 +32,15 @@ const icons = { github: CodeXml, linkedin: BriefcaseBusiness } as const;
       <ul class="mt-4 grid gap-2 text-sm">
         {mainNav.map((item) => (
           <li>
-            <a href={localizePath(item.path, lang)} class="text-fg-muted hover:text-accent">
+            <a
+              href={navHref(item, lang)}
+              target={item.external ? '_blank' : undefined}
+              rel={item.external ? 'noopener noreferrer' : undefined}
+              class="inline-flex items-center gap-1 text-fg-muted hover:text-accent"
+            >
               {t(item.key)}
+              {item.external && <ExternalLink size={13} aria-hidden="true" />}
+              {item.external && <span class="sr-only">{t('common.externalLink')}</span>}
             </a>
           </li>
         ))}

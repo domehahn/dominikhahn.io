@@ -32,20 +32,22 @@ const h =
     ? {
         eyebrow: 'Über mich',
         profile: 'Profil',
+        career: 'Werdegang',
         interests: 'Technische Interessen',
         principles: 'Wie ich arbeite',
         competencies: 'Ausgewählte Kompetenzen',
         projects: 'Eigene Projekte',
-        desc: 'Dominik Hahn — inhabergeführte Technologieberatung für Agentic AI, Software Engineering, DevSecOps und digitale Lösungen.',
+        desc: 'Dominik Hahn, Senior DevSecOps Engineer & Software Architect (M.Sc., CPSA-F): Agentic AI, Software Engineering, DevSecOps und digitale Lösungen.',
       }
     : {
         eyebrow: 'About',
         profile: 'Profile',
+        career: 'Career path',
         interests: 'Technical interests',
         principles: 'How I work',
         competencies: 'Selected competencies',
         projects: 'Own projects',
-        desc: 'Dominik Hahn — owner-operated technology consulting for agentic AI, software engineering, DevSecOps and digital solutions.',
+        desc: 'Dominik Hahn, Senior DevSecOps Engineer & Software Architect (M.Sc., CPSA-F): agentic AI, software engineering, DevSecOps and digital solutions.',
       };
 const origin = (Astro.site ?? new URL('https://dominikhahn.io')).origin;
 ---
@@ -69,11 +71,39 @@ const origin = (Astro.site ?? new URL('https://dominikhahn.io')).origin;
         <h2 id="profile" class="font-display text-2xl font-semibold sm:text-3xl">
           {h.profile}
         </h2>
+        <p class="mt-3 font-mono text-sm text-accent" lang="en">
+          {profile.role} · {profile.credentials.join(' · ')}
+        </p>
         <div class="mt-5 space-y-4 text-lg leading-relaxed text-fg-muted">
           {profile.intro[lang].map((p) => (
             <p>{p}</p>
           ))}
         </div>
+      </section>
+
+      <section aria-labelledby="career">
+        <h2 id="career" class="font-display text-2xl font-semibold sm:text-3xl">
+          {h.career}
+        </h2>
+        <ol class="mt-8 space-y-8 border-l border-line pl-6">
+          {profile.career.map((stage) => (
+            <li class="relative">
+              <span class="absolute top-2 -left-[1.6875rem] size-2.5 rounded-full bg-accent" aria-hidden="true" />
+              <h3 class="font-display text-lg font-semibold">{stage.title[lang]}</h3>
+              <p class="mt-2 leading-relaxed text-fg-muted">{stage.text[lang]}</p>
+              {'points' in stage && (
+                <ul class="mt-4 grid gap-3 sm:grid-cols-2">
+                  {stage.points.map((pt) => (
+                    <li class="card p-5">
+                      <p class="font-display font-semibold text-fg">{pt.title[lang]}</p>
+                      <p class="mt-1 text-sm leading-relaxed text-fg-muted">{pt.text[lang]}</p>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </li>
+          ))}
+        </ol>
       </section>
 
       <section aria-labelledby="principles">

@@ -1,6 +1,6 @@
 /**
  * Content integrity checks that complement the Zod schemas in src/content.config.ts:
- * language folders, unique slugs, cross references and translation pairs.
+ * language folders, unique slugs and translation pairs.
  */
 import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
@@ -10,7 +10,7 @@ import { parse } from 'yaml';
 const root = path.resolve(import.meta.dirname, '../../src/content');
 type Entry = { file: string; folderLang: string; data: Record<string, unknown> };
 
-function load(collection: 'blog' | 'projects'): Entry[] {
+function load(collection: 'projects'): Entry[] {
   const entries: Entry[] = [];
   for (const lang of readdirSync(path.join(root, collection))) {
     for (const file of readdirSync(path.join(root, collection, lang))) {
@@ -24,13 +24,10 @@ function load(collection: 'blog' | 'projects'): Entry[] {
   return entries;
 }
 
-const posts = load('blog');
 const projects = load('projects');
 
-describe.each([
-  ['blog', posts],
-  ['projects', projects],
-] as const)('%s collection', (_name, entries) => {
+describe('projects collection', () => {
+  const entries = projects;
   it('stores every entry in the folder of its language', () => {
     for (const e of entries) expect(e.data['language'], e.file).toBe(e.folderLang);
   });
@@ -57,37 +54,6 @@ describe.each([
     for (const e of entries.filter((x) => x.data['draft'] === false)) {
       const source = readFileSync(path.join(root, e.file), 'utf8');
       expect(source, `${e.file} contains TODO but is not a draft`).not.toMatch(/\bTODO\b/);
-    }
-  });
-});
-
-describe('cross references', () => {
-  it('blog relatedProjects reference existing projects of the same language', () => {
-    for (const p of posts) {
-      for (const slug of (p.data['relatedProjects'] as string[] | undefined) ?? []) {
-        expect(
-          projects.some((pr) => pr.folderLang === p.folderLang && pr.data['slug'] === slug),
-          `${p.file}: unknown project "${slug}"`,
-        ).toBe(true);
-      }
-    }
-  });
-  it('project relatedArticles reference existing posts of the same language', () => {
-    for (const pr of projects) {
-      for (const slug of (pr.data['relatedArticles'] as string[] | undefined) ?? []) {
-        expect(
-          posts.some((p) => p.folderLang === pr.folderLang && p.data['slug'] === slug),
-          `${pr.file}: unknown article "${slug}"`,
-        ).toBe(true);
-      }
-    }
-  });
-  it('published entries do not reference drafts', () => {
-    const draftProjects = new Set(projects.filter((p) => p.data['draft']).map((p) => `${p.folderLang}/${String(p.data['slug'])}`));
-    for (const p of posts.filter((x) => x.data['draft'] === false)) {
-      for (const slug of (p.data['relatedProjects'] as string[] | undefined) ?? []) {
-        expect(draftProjects.has(`${p.folderLang}/${slug}`), `${p.file} references draft project ${slug}`).toBe(false);
-      }
     }
   });
 });

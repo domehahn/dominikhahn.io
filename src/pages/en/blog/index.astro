@@ -1,8 +1,0 @@
----
-import BlogListPage from '~/views/BlogListPage.astro';
-import { getPosts } from '~/lib/content';
-
-const posts = await getPosts('en');
----
-
-<BlogListPage lang="en" mode="all" posts={posts} />

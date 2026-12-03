@@ -14,7 +14,7 @@ flowchart LR
 
 - **Static output** (`output: 'static'`, `build.format: 'file'`, `trailingSlash: 'never'`): `/about` is `about.html`. Cloudflare `html_handling: auto-trailing-slash` serves it without a slash and redirects `/about/`.
 - **No runtime compute.** Wrangler deploys assets only (no `main` script). A future server feature (e.g. contact form) must be isolated in its own Worker route and documented in SECURITY.md.
-- **Hydration:** no UI framework islands. A few small, bundled vanilla TS modules: header (theme, mobile menu), search dialog, project filters, article enhancements (copy buttons, table wrappers, anchors, lazy Mermaid), share copy-link. React was not needed.
+- **Hydration:** no UI framework islands. A few small, bundled vanilla TS modules: header (theme, mobile menu), search dialog, project filters, article enhancements (copy buttons, table wrappers, anchors, lazy Mermaid). React was not needed.
 
 ## Internationalisation
 
@@ -42,7 +42,7 @@ Draft handling: `src/lib/drafts.ts` — drafts are visible in `astro dev` or wit
 
 ## SEO
 
-`src/components/seo/Head.astro`: title, description, canonical (production origin, configurable via `SITE_URL`), `hreflang` + `x-default`, Open Graph/Twitter, JSON-LD graph (`WebSite`, `Person`, plus per-page `BlogPosting`, `Blog`, `BreadcrumbList`, `SoftwareApplication`, `Service`, `ProfilePage`). No ratings, reviews, addresses or `ProfessionalService` are emitted until real data exists. Sitemap via `@astrojs/sitemap` (with i18n alternates), RSS per language (`/rss.xml`, `/en/rss.xml`), `robots.txt` disallows everything on non-production origins.
+`src/components/seo/Head.astro`: title, description, canonical (production origin, configurable via `SITE_URL`), `hreflang` + `x-default`, Open Graph/Twitter, JSON-LD graph (`WebSite`, `Person`, plus per-page `BreadcrumbList`, `SoftwareApplication`, `Service`, `ProfilePage`). No ratings, reviews, addresses or `ProfessionalService` are emitted until real data exists. Sitemap via `@astrojs/sitemap` (with i18n alternates), `robots.txt` disallows everything on non-production origins.
 
 ## Performance
 

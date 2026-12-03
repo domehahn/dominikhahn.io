@@ -6,10 +6,9 @@ import BaseLayout from '~/layouts/BaseLayout.astro';
 import Breadcrumbs from '~/components/seo/Breadcrumbs.astro';
 import StatusBadge from '~/components/ui/StatusBadge.astro';
 import DraftBadge from '~/components/ui/DraftBadge.astro';
-import PostCard from '~/components/blog/PostCard.astro';
 import ProjectMark from '~/components/projects/ProjectMark.astro';
 import { projectCategories, slugify } from '~/config/taxonomy';
-import { findTranslation, getPosts, postsForProject, projectUrl, type Project } from '~/lib/content';
+import { findTranslation, projectUrl, type Project } from '~/lib/content';
 import { formatDate, localizePath, otherLocale } from '~/i18n/routing';
 import { useTranslations } from '~/i18n/ui';
 import { breadcrumbSchema } from '~/lib/seo';
@@ -29,11 +28,7 @@ const crumbs = [
   { name: t('projects.title'), href: localizePath('/projects', lang) },
   { name: data.title, href: url },
 ];
-const allPosts = await getPosts(lang);
-const related = postsForProject(project, allPosts);
-const updates = related.filter((p) => p.data.category === 'project-updates');
-const articles = related.filter((p) => p.data.category !== 'project-updates');
-const translation = await findTranslation('projects', data.translationKey, otherLocale(lang));
+const translation = await findTranslation(data.translationKey, otherLocale(lang));
 
 const links = [
   data.websiteUrl && { href: data.websiteUrl, label: t('common.website'), icon: Globe },
@@ -196,35 +191,6 @@ const entity =
         </dl>
       </aside>
     </div>
-
-    {updates.length > 0 && (
-      <section class="border-t border-line" aria-labelledby="updates">
-        <div class="container-page py-14">
-          <h2 id="updates" class="font-display text-2xl font-semibold">
-            {t('projects.updates')}
-          </h2>
-          <div class="mt-8 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-            {updates.map((p) => (
-              <PostCard post={p} />
-            ))}
-          </div>
-        </div>
-      </section>
-    )}
-    {articles.length > 0 && (
-      <section class="border-t border-line" aria-labelledby="articles">
-        <div class="container-page py-14">
-          <h2 id="articles" class="font-display text-2xl font-semibold">
-            {t('projects.articles')}
-          </h2>
-          <div class="mt-8 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-            {articles.map((p) => (
-              <PostCard post={p} />
-            ))}
-          </div>
-        </div>
-      </section>
-    )}
   </article>
 </BaseLayout>
 

@@ -1,6 +1,6 @@
 /**
  * Verifies the production build in dist/ (run `pnpm build` first):
- * drafts excluded, metadata present, internal links resolve, feeds and sitemap valid,
+ * drafts excluded, metadata present, internal links resolve, sitemap valid, blog linked externally,
  * no inline executable scripts (CSP), and legal pages flagged while incomplete.
  */
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
@@ -33,7 +33,7 @@ function resolveRoute(route: string): boolean {
   return existsSync(p + '.html') || existsSync(path.join(p, 'index.html')) || (existsSync(p) && statSync(p).isFile());
 }
 
-function draftSlugs(collection: 'blog' | 'projects'): { lang: string; slug: string }[] {
+function draftSlugs(collection: 'projects'): { lang: string; slug: string }[] {
   const out: { lang: string; slug: string }[] = [];
   for (const lang of readdirSync(path.join(contentRoot, collection))) {
     for (const file of readdirSync(path.join(contentRoot, collection, lang))) {
@@ -59,13 +59,13 @@ beforeAll(() => {
 describe('required routes', () => {
   const routes = [
     '/', '/about', '/services', '/services/agentic-ai', '/services/software-engineering', '/services/devsecops', '/services/digital-solutions',
-    '/projects', '/blog', '/contact', '/impressum', '/datenschutz', '/404',
-    '/en', '/en/about', '/en/services', '/en/services/agentic-ai', '/en/projects', '/en/blog', '/en/contact',
-    '/rss.xml', '/en/rss.xml', '/sitemap-index.xml', '/robots.txt', '/_headers',
+    '/projects', '/contact', '/impressum', '/datenschutz', '/404',
+    '/en', '/en/about', '/en/services', '/en/services/agentic-ai', '/en/projects', '/en/contact',
+    '/sitemap-index.xml', '/robots.txt', '/_headers',
   ];
   it.each(routes)('%s exists', (r) => expect(resolveRoute(r)).toBe(true));
-  it('has at least one project and blog detail page per language', () => {
-    for (const prefix of ['/projects/', '/en/projects/', '/blog/', '/en/blog/']) {
+  it('has at least one project detail page per language', () => {
+    for (const prefix of ['/projects/', '/en/projects/']) {
       expect(pages.some((p) => p.route.startsWith(prefix) && p.route.split('/').length === prefix.split('/').length)).toBe(true);
     }
   });
@@ -75,7 +75,7 @@ describe('draft exclusion', () => {
   it('renders no draft markers', () => {
     for (const p of pages) expect(p.raw.includes('data-draft'), p.route).toBe(false);
   });
-  it.each([...draftSlugs('blog').map((d) => ['blog', d] as const), ...draftSlugs('projects').map((d) => ['projects', d] as const)])(
+  it.each(draftSlugs('projects').map((d) => ['projects', d] as const))(
     'does not build draft %s %o',
     (collection, d) => {
       const route = `${d.lang === 'de' ? '' : '/en'}/${collection}/${d.slug}`;
@@ -83,9 +83,9 @@ describe('draft exclusion', () => {
       for (const p of pages) expect(p.raw.includes(`href="${route}"`), `${p.route} links to draft ${route}`).toBe(false);
     },
   );
-  it('keeps drafts out of RSS, sitemap and the search index', () => {
-    const blob = ['rss.xml', 'en/rss.xml', 'sitemap-0.xml'].map((f) => readFileSync(path.join(dist, f), 'utf8')).join('\n');
-    for (const d of [...draftSlugs('blog'), ...draftSlugs('projects')]) expect(blob).not.toContain(`/${d.slug}<`);
+  it('keeps drafts out of the sitemap', () => {
+    const blob = readFileSync(path.join(dist, 'sitemap-0.xml'), 'utf8');
+    for (const d of draftSlugs('projects')) expect(blob).not.toContain(`/${d.slug}<`);
   });
 });
 
@@ -198,21 +198,26 @@ describe('content security', () => {
   });
 });
 
-describe('feeds and sitemap', () => {
+describe('sitemap and external blog', () => {
   const xml = new XMLParser({ ignoreAttributes: false });
-  it('RSS feeds are valid and list published posts', () => {
-    for (const f of ['rss.xml', 'en/rss.xml']) {
-      const feed = xml.parse(readFileSync(path.join(dist, f), 'utf8'));
-      expect(feed.rss.channel.title).toBeTruthy();
-      const items = [feed.rss.channel.item ?? []].flat();
-      for (const item of items) expect(String(item.link)).toMatch(/^https:\/\/.+\/blog\/[a-z0-9-]+$/);
+  it('no internal blog or feed is built', () => {
+    for (const r of ['/blog', '/en/blog', '/rss.xml', '/en/rss.xml']) expect(resolveRoute(r), r).toBe(false);
+  });
+  it('the main navigation links the external AgenticStack blog in a new tab', () => {
+    for (const r of ['/', '/en']) {
+      const page = pages.find((p) => p.route === r);
+      const link = page?.html.querySelector('header nav a[href="https://www.agenticstack.eu/blog"]');
+      expect(link, r).toBeTruthy();
+      expect(link?.getAttribute('target'), r).toBe('_blank');
+      expect(link?.getAttribute('rel'), r).toContain('noopener');
     }
   });
   it('sitemap lists pages with absolute URLs and excludes 404', () => {
     const sm = xml.parse(readFileSync(path.join(dist, 'sitemap-0.xml'), 'utf8'));
     const urls: string[] = [sm.urlset.url].flat().map((u: { loc: string }) => u.loc);
     expect(urls).toContain('https://dominikhahn.io/');
-    expect(urls).toContain('https://dominikhahn.io/en/blog');
+    expect(urls).toContain('https://dominikhahn.io/en/projects');
+    expect(urls.some((u) => u.includes('/blog'))).toBe(false);
     expect(urls.some((u) => u.includes('404'))).toBe(false);
   });
 });

@@ -1,3 +1,4 @@
+import { profile } from '~/config/profile';
 import { site, type Locale } from '~/config/site';
 
 export interface Alternate {
@@ -29,8 +30,10 @@ export function personSchema(origin: string) {
     '@id': `${origin}/#person`,
     name: site.owner,
     url: origin,
+    jobTitle: profile.role,
+    hasCredential: profile.credentials.map((c) => ({ '@type': 'EducationalOccupationalCredential', name: c })),
     brand: { '@type': 'Brand', name: site.business, slogan: site.slogan },
-    sameAs: site.social.map((s) => s.url).filter((u): u is string => typeof u === 'string'),
+    sameAs: [...site.social.map((s) => s.url).filter((u): u is string => typeof u === 'string'), new URL(site.blog.url).origin],
   };
 }
 
