@@ -7,12 +7,10 @@ const pages = [
   '/services/devsecops',
   '/projects',
   '/projects/dominikhahn-io',
-  '/blog',
-  '/blog/wie-diese-website-gebaut-ist',
   '/contact',
   '/impressum',
   '/en',
-  '/en/blog/how-this-website-is-built',
+  '/en/projects/dominikhahn-io',
 ];
 
 test.describe('accessibility (axe-core, WCAG 2.2 A/AA rules)', () => {

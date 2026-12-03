@@ -5,11 +5,10 @@ import ArchitectureVisual from '~/components/home/ArchitectureVisual.astro';
 import SectionHeading from '~/components/ui/SectionHeading.astro';
 import ServiceIcon from '~/components/ui/ServiceIcon.astro';
 import ProjectCard from '~/components/projects/ProjectCard.astro';
-import PostCard from '~/components/blog/PostCard.astro';
 import StatusBadge from '~/components/ui/StatusBadge.astro';
 import { services } from '~/config/services';
 import { site, type Locale } from '~/config/site';
-import { getPosts, getProjects, projectUrl } from '~/lib/content';
+import { getProjects, projectUrl } from '~/lib/content';
 import { localizePath, otherLocale } from '~/i18n/routing';
 import { useTranslations } from '~/i18n/ui';
 
@@ -21,14 +20,13 @@ const t = useTranslations(lang);
 const projects = await getProjects(lang);
 const spotlight = projects.find((p) => p.data.slug === 'squora');
 const featured = projects.filter((p) => p.data.featured && p !== spotlight).slice(0, 3);
-const posts = (await getPosts(lang)).slice(0, 3);
 
 const copy =
   lang === 'de'
     ? {
         title: undefined,
         description:
-          'Dominik Hahn · DH Agentic Consulting: Agentic AI, Software Engineering, DevSecOps und digitale Lösungen. Eigene Produkte, Open Source und technischer Blog.',
+          'Dominik Hahn · DH Agentic Consulting: Agentic AI, Software Engineering, DevSecOps und digitale Lösungen. Eigene Produkte und Open Source.',
         heroSub: 'Intelligente Technologien. Sichere Systeme. Innovative digitale Lösungen.',
         heroText:
           'Ich verbinde moderne Softwareentwicklung, agentische KI und sichere Architekturen zu Lösungen mit praktischem Nutzen — für regionale Unternehmen ebenso wie für technisch anspruchsvolle Vorhaben.',
@@ -39,6 +37,8 @@ const copy =
         spotlightEyebrow: 'Produkt-Spotlight',
         articlesEyebrow: 'Blog',
         articlesTitle: 'Technische Einblicke',
+        articlesText: 'Meine technischen Artikel veröffentliche ich auf AgenticStack.',
+        articlesCta: 'Zum Blog',
         ctaEyebrow: 'Kontakt',
         ctaTitle: 'Ein Vorhaben, eine Frage, eine Idee?',
         ctaText:
@@ -47,7 +47,7 @@ const copy =
     : {
         title: undefined,
         description:
-          'Dominik Hahn · DH Agentic Consulting: agentic AI, software engineering, DevSecOps and digital solutions. Own products, open source and a technical blog.',
+          'Dominik Hahn · DH Agentic Consulting: agentic AI, software engineering, DevSecOps and digital solutions. Own products and open source.',
         heroSub: 'Intelligent technologies. Secure systems. Innovative digital solutions.',
         heroText:
           'I combine modern software engineering, agentic AI and secure architectures into solutions with practical value — for regional businesses as well as technically demanding initiatives.',
@@ -58,6 +58,8 @@ const copy =
         spotlightEyebrow: 'Product spotlight',
         articlesEyebrow: 'Blog',
         articlesTitle: 'Technical insights',
+        articlesText: 'I publish my technical articles on AgenticStack.',
+        articlesCta: 'Read the blog',
         ctaEyebrow: 'Contact',
         ctaTitle: 'A project, a question, an idea?',
         ctaText: 'Send me a short note about what you have in mind. I will reply with an honest assessment of whether and how I can help.',
@@ -208,25 +210,21 @@ const copy =
     )}
   </section>
 
-  <!-- Latest articles -->
+  <!-- Blog (external: AgenticStack) -->
   <section class="border-t border-line" aria-labelledby="articles-title">
-    <div class="container-page py-20 sm:py-24">
-      <div class="flex flex-wrap items-end justify-between gap-6">
+    <div class="container-page flex flex-col gap-8 py-20 sm:py-24 lg:flex-row lg:items-end lg:justify-between">
+      <div class="max-w-2xl">
         <SectionHeading eyebrow={copy.articlesEyebrow} title={copy.articlesTitle} id="articles-title" />
-        <a href={localizePath('/blog', lang)} class="inline-flex items-center gap-1.5 font-semibold text-accent hover:underline">
-          {t('cta.allArticles')}
-          <ArrowRight size={16} aria-hidden="true" />
-        </a>
+        <p class="mt-5 text-lg leading-relaxed text-fg-muted">{copy.articlesText}</p>
+        <p class="mt-2 font-mono text-sm text-fg-subtle" lang="en">
+          {site.blog.name} · {site.blog.tagline}
+        </p>
       </div>
-      {posts.length > 0 ? (
-        <div class="mt-12 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-          {posts.map((post) => (
-            <PostCard post={post} />
-          ))}
-        </div>
-      ) : (
-        <p class="mt-10 text-fg-muted">{t('blog.empty')}</p>
-      )}
+      <a href={site.blog.url} class="btn btn-secondary self-start lg:self-auto" target="_blank" rel="noopener noreferrer">
+        {copy.articlesCta}
+        <ExternalLink size={16} aria-hidden="true" />
+        <span class="sr-only">{t('common.externalLink')}</span>
+      </a>
     </div>
   </section>
 

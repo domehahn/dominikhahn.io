@@ -1,9 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { slugify } from '~/config/taxonomy';
 import { localizePath, localeFromPath, stripLocale, otherLocale } from '~/i18n/routing';
-import { readingTime } from '~/lib/reading-time';
 import { absoluteUrl, jsonLd, pageTitle } from '~/lib/seo';
-import { pageCount, pageSlice } from '~/lib/pagination';
 import { legal, legalIssues, type LegalConfig } from '~/config/legal';
 
 describe('slugify', () => {
@@ -32,13 +30,6 @@ describe('i18n routing', () => {
   });
 });
 
-describe('readingTime', () => {
-  it('counts words, ignores frontmatter and imports, min. 1 minute', () => {
-    expect(readingTime('---\ntitle: x\n---\nimport A from "a";\nhello')).toBe(1);
-    expect(readingTime(Array.from({ length: 1000 }, () => 'word').join(' '))).toBe(5);
-  });
-});
-
 describe('seo helpers', () => {
   it('builds absolute URLs without trailing slash', () => {
     expect(absoluteUrl('/about/', 'https://dominikhahn.io')).toBe('https://dominikhahn.io/about');
@@ -52,15 +43,6 @@ describe('seo helpers', () => {
   it('formats titles', () => {
     expect(pageTitle('Blog')).toBe('Blog | Dominik Hahn · DH Agentic Consulting');
     expect(pageTitle(undefined)).toContain('Next Level Solutions');
-  });
-});
-
-describe('pagination', () => {
-  it('computes pages', () => {
-    expect(pageCount(0)).toBe(1);
-    expect(pageCount(9)).toBe(1);
-    expect(pageCount(10)).toBe(2);
-    expect(pageSlice([1, 2, 3, 4], 2, 3)).toEqual([4]);
   });
 });
 

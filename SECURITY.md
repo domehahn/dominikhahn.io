@@ -31,7 +31,7 @@ HTTPS: Cloudflare "Always Use HTTPS" + HSTS (see docs/deployment.md).
 - **MDX** is compiled at build time from reviewed repository files. Components may not use `set:html` (ESLint rule); the only exception is JSON-LD serialization, which escapes `<`, `>` and `&`.
 - **Mermaid** runs client-side with `securityLevel: 'strict'` (no HTML labels, no click callbacks, DOMPurify sanitization), is loaded only on pages containing a diagram and only when it nears the viewport.
 - **Search** (Pagefind) runs entirely in the browser; excerpts are rendered with DOM text nodes, not `innerHTML`.
-- **External links** use `rel="noopener noreferrer"`; share links are plain links (no third-party scripts).
+- **External links** use `rel="noopener noreferrer"`; the external blog (AgenticStack) is a plain link (no third-party scripts).
 - **No cookies, analytics or third-party requests.** The theme preference is stored in `localStorage` only.
 
 ## Supply chain

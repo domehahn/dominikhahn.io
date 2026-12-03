@@ -16,6 +16,13 @@ export const site = {
    * NOT CONFIGURED: set a real mailbox before production (e.g. a role address on dominikhahn.io).
    */
   email: null as string | null,
+  /** The owner's technical blog is published externally on AgenticStack. */
+  blog: {
+    name: 'AgenticStack',
+    url: 'https://www.agenticstack.eu/blog',
+    /** Tagline as published on agenticstack.eu. */
+    tagline: 'Engineering the transition from DevSecOps to Agentic Engineering.',
+  },
   /**
    * Social profiles. Only add profiles that actually exist and belong to the owner.
    * An entry with `url: null` is not rendered.
