@@ -36,7 +36,7 @@ export default defineConfig({
         locales: { de: 'de-DE', en: 'en-US' },
       },
       // Legal pages are only indexed once their configuration is complete (see src/config/legal.ts).
-      filter: (page) => !page.includes('/404'),
+      filter: (page) => !page.includes('/404') && !/\/contact\/(sent|failed)$/.test(page),
     }),
   ],
   markdown: {

@@ -111,3 +111,27 @@ test.describe('security headers', () => {
     expect(h['strict-transport-security']).toContain('max-age=');
   });
 });
+
+test.describe('contact form', () => {
+  test('validates on the server and sends a message through the Worker', async ({ page, consoleErrors }) => {
+    await page.goto('/contact');
+    const form = page.locator('[data-contact-form]');
+    await form.getByLabel('Name').fill('Erika Mustermann');
+    await form.getByLabel('E-Mail-Adresse').fill('erika@example.org');
+    await form.getByLabel('Ihre Nachricht').fill('Hallo, ich hätte gern eine Einschätzung zu einem Projekt.');
+    // The bot check rejects submissions faster than 3 s after page load.
+    await page.waitForTimeout(3200);
+    await form.getByRole('button', { name: 'Nachricht senden' }).click();
+    await expect(form.locator('[data-contact-status]')).toContainText('Vielen Dank');
+    await expect(form.getByLabel('Name')).toHaveValue('');
+    expect(consoleErrors).toEqual([]);
+  });
+
+  test('the API rejects cross-origin posts', async ({ request }) => {
+    const res = await request.post('/api/contact', {
+      form: { name: 'Erika', email: 'erika@example.org', message: 'x'.repeat(30) },
+      headers: { Origin: 'https://evil.example', Accept: 'application/json' },
+    });
+    expect(res.status()).toBe(403);
+  });
+});

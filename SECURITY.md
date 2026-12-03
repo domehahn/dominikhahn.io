@@ -6,11 +6,11 @@ Please report vulnerabilities privately via GitHub's **"Report a vulnerability"*
 
 ## Security model
 
-The site is **static**: HTML, CSS, JS and images generated at build time and served by Cloudflare Workers Static Assets. There is no server-side code, database, authentication, form endpoint or user-generated content. Repository content (MDX, configuration) is treated as **trusted editorial input** that passes code review — it is compiled at build time, never fetched or evaluated from remote sources at runtime.
+The site is **static**: HTML, CSS, JS and images generated at build time and served by Cloudflare Workers Static Assets. The only server-side code is the contact form endpoint `POST /api/contact` (`worker/`), which validates a submission and forwards it by e-mail to the owner; its threat model and controls (origin check, size cap, rate limits, header-injection guards, honeypot, no storage or content logging, send restricted to one sender and one recipient) are in [docs/contact-form.md](docs/contact-form.md). There is no database, authentication or published user-generated content. Repository content (MDX, configuration) is treated as **trusted editorial input** that passes code review — it is compiled at build time, never fetched or evaluated from remote sources at runtime.
 
 ## HTTP security headers
 
-Set by the platform via [`public/_headers`](public/_headers) (copied to `dist/_headers`). HTML `<meta>` tags are **not** a substitute: `frame-ancestors`, HSTS and most other headers only work as real response headers.
+Set by the platform via [`public/_headers`](public/_headers) (copied to `dist/_headers`) for all static assets. Responses of the Worker (`/api/*`) set their own headers (`Cache-Control: no-store`, `nosniff`, `Content-Security-Policy: default-src 'none'`). HTML `<meta>` tags are **not** a substitute: `frame-ancestors`, HSTS and most other headers only work as real response headers.
 
 | Header                                            | Value / intent                                                                                                                                                                                                                                                            |
 | ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
