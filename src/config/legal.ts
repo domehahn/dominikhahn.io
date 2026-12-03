@@ -24,6 +24,8 @@ export interface LegalConfig {
   address: PostalAddress | null;
   /** E-mail for fast electronic contact — mandatory. */
   email: string | null;
+  /** Contact e-mail of the controller in the privacy policy. Falls back to `email`. */
+  privacyEmail: string | null;
   /** Phone number or another fast, direct communication channel — commonly expected. */
   phone: string | null;
   /** USt-IdNr. per § 27a UStG — only if one has been issued. */
@@ -39,7 +41,9 @@ export interface LegalConfig {
   /** Person responsible for editorial content per § 18 Abs. 2 MStV (name + address). */
   editorialResponsible: { name: string; address: PostalAddress | null } | null;
   /** Data protection supervisory authority competent for the business location. */
-  supervisoryAuthority: { name: string; url: string } | null;
+  supervisoryAuthority: { name: string; url: string; address?: PostalAddress; email?: string } | null;
+  /** Provider that processes e-mail sent to the published addresses. `null` = not supplied yet (blocks production). */
+  emailProvider: { name: string; address: string; privacyUrl: string } | null;
   /** Hosting provider stated in the privacy policy. */
   hosting: { name: string; address: string; privacyUrl: string };
   /** Set to true only after the final legal texts were reviewed by a qualified person. */
@@ -51,20 +55,35 @@ export interface LegalConfig {
 export const legal: LegalConfig = {
   ownerName: 'Dominik Hahn',
   businessName: 'DH Agentic Consulting',
-  address: null,
-  email: null,
-  phone: null,
+  address: { street: 'Raiffeisenstraße 4B', postalCode: '55491', city: 'Büchenbeuren', country: 'Deutschland' },
+  email: 'info@dominikhahn.io',
+  privacyEmail: 'dominik.hahn@dominikhahn.io',
+  phone: '+49 151 56065285',
   vatId: null,
   hasVatId: null,
   economicId: null,
   register: null,
   isRegistered: null,
-  editorialResponsible: { name: 'Dominik Hahn', address: null },
-  supervisoryAuthority: null,
+  editorialResponsible: {
+    name: 'Dominik Hahn',
+    address: { street: 'Raiffeisenstraße 4B', postalCode: '55491', city: 'Büchenbeuren', country: 'Deutschland' },
+  },
+  supervisoryAuthority: {
+    name: 'Der Landesbeauftragte für den Datenschutz und die Informationsfreiheit Rheinland-Pfalz',
+    url: 'https://www.datenschutz.rlp.de/',
+    address: { street: 'Hintere Bleiche 34', postalCode: '55116', city: 'Mainz', country: 'Deutschland' },
+    email: 'poststelle@datenschutz.rlp.de',
+  },
+  // Same setup as the owner's published privacy policy on agenticstack.eu — confirm for dominikhahn.io.
+  emailProvider: {
+    name: 'Google Ireland Limited (Gmail)',
+    address: 'Gordon House, Barrow Street, Dublin 4, Irland',
+    privacyUrl: 'https://policies.google.com/privacy',
+  },
   hosting: {
     name: 'Cloudflare, Inc.',
     address: '101 Townsend St, San Francisco, CA 94107, USA',
-    privacyUrl: 'https://www.cloudflare.com/privacypolicy/',
+    privacyUrl: 'https://www.cloudflare.com/de-de/privacypolicy/',
   },
   reviewed: false,
   privacyLastUpdated: '2026-12-03',
@@ -92,6 +111,7 @@ export function legalIssues(config: LegalConfig = legal): LegalIssue[] {
       field: 'editorialResponsible',
       message: 'Anschrift der verantwortlichen Person nach § 18 Abs. 2 MStV fehlt.',
     });
+  if (!config.emailProvider) issues.push({ field: 'emailProvider', message: 'E-Mail-Anbieter für die Datenschutzerklärung fehlt.' });
   if (!config.supervisoryAuthority)
     issues.push({ field: 'supervisoryAuthority', message: 'Zuständige Datenschutz-Aufsichtsbehörde fehlt.' });
   if (!config.reviewed) issues.push({ field: 'reviewed', message: 'Rechtstexte sind nicht als geprüft markiert (reviewed: false).' });
