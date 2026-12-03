@@ -49,6 +49,25 @@ const projects = defineCollection({
         startDate: z.coerce.date().optional(),
         lastUpdated: z.coerce.date().optional(),
         version: z.string().optional(),
+        /**
+         * Success-story fields. Only verified, owner-confirmed facts: no invented clients, quotes or metrics.
+         * `engagement` states honestly in which role the work was done.
+         */
+        client: z
+          .object({
+            /** Client name only with the client's permission; otherwise leave empty (anonymized). */
+            name: z.string().optional(),
+            industry: z.string().min(2),
+          })
+          .optional(),
+        engagement: z.enum(['client', 'employer', 'own']).default('own'),
+        challenge: z.string().optional(),
+        solution: z.string().optional(),
+        results: z.array(z.string().min(3)).default([]),
+        /** Only with written approval of the quoted person. */
+        testimonial: z
+          .object({ quote: z.string().min(10), author: z.string(), role: z.string().optional(), approved: z.literal(true) })
+          .optional(),
         /** Products with their own corporate identity (e.g. SQUORA) are shown without DH branding. */
         independentBrand: z.boolean().default(false),
         draft: z.boolean(),

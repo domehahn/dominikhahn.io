@@ -1,12 +1,17 @@
 import { test, expect } from './fixtures';
 
-test.describe('projects', () => {
-  test('filters projects and syncs the URL', async ({ page }) => {
-    await page.goto('/projects');
+test.describe('success stories', () => {
+  test('filters stories and syncs the URL', async ({ page }) => {
+    await page.goto('/success-stories');
     const form = page.locator('[data-project-filters]');
     const items = page.locator('[data-project-item]');
     const total = await items.count();
-    expect(total).toBeGreaterThan(0);
+    if (total === 0) {
+      // Nothing published yet: the page shows the empty state instead of filters.
+      await expect(form).toHaveCount(0);
+      await expect(page.getByText('Die ersten Success Stories werden veröffentlicht')).toBeVisible();
+      return;
+    }
     if (total < 2) {
       // Filters are only rendered when there is more than one published project.
       await expect(form).toHaveCount(0);
@@ -23,16 +28,27 @@ test.describe('projects', () => {
     await expect(page.locator('[data-filter-status]')).toContainText(`${inCategory} / ${total}`);
     await form.getByRole('button', { name: 'Filter zurücksetzen' }).click();
     await expect(page.locator('[data-project-item]:visible')).toHaveCount(total);
-    const withAstro = await page.locator('[data-project][data-tech~="astro"]').count();
-    await form.locator('select[name="tech"]').selectOption('astro');
-    await expect(page.locator('[data-project-item]:visible')).toHaveCount(withAstro);
+    const tech = (await page.locator('[data-project]').first().getAttribute('data-tech'))?.split(' ')[0];
+    if (tech) {
+      const withTech = await page.locator(`[data-project][data-tech~="${tech}"]`).count();
+      await form.locator('select[name="tech"]').selectOption(tech);
+      await expect(page.locator('[data-project-item]:visible')).toHaveCount(withTech);
+    }
   });
 
-  test('project detail page shows status and external link', async ({ page, consoleErrors }) => {
-    await page.goto('/projects/dominikhahn-io');
-    await expect(page.locator('h1')).toHaveText('dominikhahn.io');
-    await expect(page.locator('a[href="https://github.com/domehahn/dominikhahn.io"]').first()).toHaveAttribute('rel', /noopener/);
+  test('story detail page shows challenge, solution and engagement', async ({ page, consoleErrors }) => {
+    await page.goto('/success-stories');
+    const first = page.locator('[data-project] h3 a, [data-project] h2 a').first();
+    test.skip((await first.count()) === 0, 'no success story published yet');
+    const title = (await first.textContent())?.trim() ?? '';
+    await first.click();
+    await expect(page.locator('h1')).toHaveText(title);
+    await expect(page.getByText(/Rahmen/)).toBeVisible();
     expect(consoleErrors).toEqual([]);
+  });
+
+  test('old /projects URLs return 404', async ({ request }) => {
+    for (const path of ['/projects', '/en/projects']) expect((await request.get(path)).status(), path).toBe(404);
   });
 });
 

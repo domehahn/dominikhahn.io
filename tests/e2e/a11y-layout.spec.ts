@@ -1,17 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { test, expect } from './fixtures';
 
-const pages = [
-  '/',
-  '/about',
-  '/services/devsecops',
-  '/projects',
-  '/projects/dominikhahn-io',
-  '/contact',
-  '/impressum',
-  '/en',
-  '/en/projects/dominikhahn-io',
-];
+const pages = ['/', '/about', '/services/devsecops', '/success-stories', '/contact', '/impressum', '/en', '/en/success-stories'];
 
 test.describe('accessibility (axe-core, WCAG 2.2 A/AA rules)', () => {
   for (const theme of ['light', 'dark'] as const) {

@@ -14,7 +14,7 @@ export const mainNav: NavItem[] = [
   { key: 'nav.home', path: '/' },
   { key: 'nav.about', path: '/about' },
   { key: 'nav.services', path: '/services' },
-  { key: 'nav.projects', path: '/projects' },
+  { key: 'nav.projects', path: '/success-stories' },
   // The blog lives on AgenticStack (external).
   { key: 'nav.blog', path: site.blog.url, external: true },
   { key: 'nav.contact', path: '/contact' },

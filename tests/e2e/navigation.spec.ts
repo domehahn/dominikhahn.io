@@ -5,12 +5,12 @@ const pages = [
   '/about',
   '/services',
   '/services/agentic-ai',
-  '/projects',
+  '/success-stories',
   '/contact',
   '/impressum',
   '/datenschutz',
   '/en',
-  '/en/projects',
+  '/en/success-stories',
 ];
 
 test.describe('pages render', () => {
@@ -42,8 +42,8 @@ test.describe('navigation', () => {
     await page.goto('/services');
     const current = page.locator('header nav:visible a[aria-current="page"]');
     await expect(current).toHaveText('Leistungen');
-    await page.locator('header nav:visible').getByRole('link', { name: 'Projekte' }).click();
-    await expect(page).toHaveURL(/\/projects$/);
+    await page.locator('header nav:visible').getByRole('link', { name: 'Success Stories' }).click();
+    await expect(page).toHaveURL(/\/success-stories$/);
   });
 
   test('mobile menu opens, traps nothing and closes with Escape', async ({ page, isMobile }) => {
@@ -87,9 +87,9 @@ test.describe('language switching', () => {
     await expect(page).toHaveURL(/\/services\/devsecops$/);
   });
 
-  test('project pages switch to their linked translation', async ({ page }) => {
-    await page.goto('/projects/dominikhahn-io');
+  test('success stories switch to their English counterpart', async ({ page }) => {
+    await page.goto('/success-stories');
     await page.locator('[data-lang-switch]').click();
-    await expect(page).toHaveURL(/\/en\/projects\/dominikhahn-io$/);
+    await expect(page).toHaveURL(/\/en\/success-stories$/);
   });
 });

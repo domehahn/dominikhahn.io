@@ -48,7 +48,10 @@ const Heading = headingLevel === 2 ? 'h2' : 'h3';
         {data.draft && <DraftBadge lang={lang} />}
       </div>
     </div>
-    <p class="mt-5 font-mono text-xs tracking-wider text-fg-subtle uppercase">{projectCategories[data.category][lang]}</p>
+    <p class="mt-5 font-mono text-xs tracking-wider text-fg-subtle uppercase">
+      {data.client ? `${data.client.industry} · ` : ''}
+      {projectCategories[data.category][lang]}
+    </p>
     <Heading class="mt-1.5 font-display text-xl font-semibold text-fg">
       <a href={projectUrl(project)} class="after:absolute after:inset-0 after:content-[''] group-hover:text-accent">
         {data.title}
