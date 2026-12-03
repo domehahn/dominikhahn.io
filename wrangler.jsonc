@@ -40,6 +40,6 @@
   "preview_urls": true,
   "workers_dev": true,
   "observability": { "enabled": false },
-  // Custom domain — enable ONLY after explicit authorization (attaching it creates DNS records):
-  // "routes": [{ "pattern": "dominikhahn.io", "custom_domain": true }]
+  // Custom domain, authorized by the owner on 2026-12-03 (attaching it creates the DNS record and certificate).
+  "routes": [{ "pattern": "dominikhahn.io", "custom_domain": true }],
 }
