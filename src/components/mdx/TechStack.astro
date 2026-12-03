@@ -1,0 +1,23 @@
+---
+export interface Props {
+  groups: { label: string; items: string[] }[];
+  title?: string;
+}
+const { groups, title } = Astro.props;
+---
+
+<section class="not-prose card p-5" aria-label={title ?? 'Tech stack'}>
+  {title && <p class="eyebrow mb-4">{title}</p>}
+  <dl class="grid gap-4 sm:grid-cols-2">
+    {groups.map((g) => (
+      <div>
+        <dt class="text-sm font-semibold text-fg">{g.label}</dt>
+        <dd class="mt-2 flex flex-wrap gap-2">
+          {g.items.map((i) => (
+            <span class="chip">{i}</span>
+          ))}
+        </dd>
+      </div>
+    ))}
+  </dl>
+</section>

@@ -1,0 +1,132 @@
+---
+import BaseLayout from '~/layouts/BaseLayout.astro';
+import PageHeader from '~/components/ui/PageHeader.astro';
+import ProjectCard from '~/components/projects/ProjectCard.astro';
+import { projectCategories, projectStatuses, slugify } from '~/config/taxonomy';
+import type { Locale } from '~/config/site';
+import { getProjects } from '~/lib/content';
+import { localizePath, otherLocale } from '~/i18n/routing';
+import { useTranslations } from '~/i18n/ui';
+import { breadcrumbSchema } from '~/lib/seo';
+
+export interface Props {
+  lang: Locale;
+}
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+const projects = await getProjects(lang);
+const crumbs = [
+  { name: t('nav.home'), href: localizePath('/', lang) },
+  { name: t('projects.title'), href: localizePath('/projects', lang) },
+];
+const origin = (Astro.site ?? new URL('https://dominikhahn.io')).origin;
+
+const usedCategories = [...new Set(projects.map((p) => p.data.category))];
+const usedStatuses = Object.keys(projectStatuses).filter((s) =>
+  projects.some((p) => p.data.status === s),
+) as (keyof typeof projectStatuses)[];
+const techMap = new Map<string, string>();
+for (const p of projects) for (const tech of p.data.technologies) techMap.set(slugify(tech), tech);
+const technologies = [...techMap.entries()].sort((a, b) => a[1].localeCompare(b[1]));
+---
+
+<BaseLayout
+  lang={lang}
+  title={t('projects.title')}
+  description={t('projects.description')}
+  alternates={{ [otherLocale(lang)]: localizePath('/projects', otherLocale(lang)) }}
+  structuredData={[
+    {
+      '@type': 'CollectionPage',
+      name: t('projects.title'),
+      hasPart: projects.map((p) => ({
+        '@type': 'CreativeWork',
+        name: p.data.title,
+        url: new URL(localizePath(`/projects/${p.data.slug}`, lang), origin).href,
+      })),
+    },
+    breadcrumbSchema(crumbs, origin),
+  ]}
+>
+  <PageHeader lang={lang} eyebrow="Portfolio" title={t('projects.title')} description={t('projects.description')} crumbs={crumbs} />
+
+  <section class="container-page py-14 lg:py-16" aria-label={t('projects.title')}>
+    {projects.length > 1 && (
+      <form
+        class="project-filters card mb-10 grid gap-4 p-5 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_1fr_auto] lg:items-end"
+        aria-label={t('projects.filter')}
+        data-project-filters
+        hidden
+      >
+        <label class="grid gap-1.5 text-sm font-medium">
+          {t('projects.filterCategory')}
+          <select name="category" class="filter-select">
+            <option value="">{t('common.all')}</option>
+            {usedCategories.map((c) => (
+              <option value={c}>{projectCategories[c][lang]}</option>
+            ))}
+          </select>
+        </label>
+        <label class="grid gap-1.5 text-sm font-medium">
+          {t('projects.filterTech')}
+          <select name="tech" class="filter-select">
+            <option value="">{t('common.all')}</option>
+            {technologies.map(([slug, label]) => (
+              <option value={slug}>{label}</option>
+            ))}
+          </select>
+        </label>
+        <label class="grid gap-1.5 text-sm font-medium">
+          {t('projects.filterStatus')}
+          <select name="status" class="filter-select">
+            <option value="">{t('common.all')}</option>
+            {usedStatuses.map((s) => (
+              <option value={s}>{projectStatuses[s][lang]}</option>
+            ))}
+          </select>
+        </label>
+        <button type="reset" class="btn btn-secondary">
+          {t('projects.reset')}
+        </button>
+        <p
+          class="text-sm text-fg-muted sm:col-span-2 lg:col-span-4"
+          role="status"
+          aria-live="polite"
+          data-filter-status
+          data-label={t('projects.count')}
+        />
+      </form>
+    )}
+
+    {projects.length > 0 ? (
+      <ul class="grid gap-5 md:grid-cols-2 lg:grid-cols-3" data-project-list>
+        {projects.map((project) => (
+          <li data-project-item>
+            <ProjectCard project={project} headingLevel={2} />
+          </li>
+        ))}
+      </ul>
+    ) : null}
+    <p class="mt-8 text-fg-muted" data-filter-empty hidden>
+      {t('projects.none')}
+    </p>
+    <p class="mt-12 max-w-2xl text-sm text-fg-subtle">{t('projects.empty')}</p>
+  </section>
+</BaseLayout>
+
+<style>
+  .filter-select {
+    min-height: 2.75rem;
+    padding: 0.5rem 0.75rem;
+    border: 1px solid var(--line-strong);
+    border-radius: 0.5rem;
+    background: var(--bg);
+    color: var(--fg);
+    font-weight: 400;
+  }
+</style>
+
+<script>
+  import { initProjectFilters } from '~/scripts/project-filters';
+  initProjectFilters();
+</script>

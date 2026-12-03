@@ -1,0 +1,82 @@
+---
+import LegalLayout from '~/layouts/LegalLayout.astro';
+import Address from '~/components/legal/Address.astro';
+import MissingConfig from '~/components/ui/MissingConfig.astro';
+import { legal } from '~/config/legal';
+---
+
+<LegalLayout title="Impressum" description="Impressum und Anbieterkennzeichnung von dominikhahn.io (Dominik Hahn · DH Agentic Consulting).">
+  <h2>Angaben gemäß § 5 DDG</h2>
+  <p>
+    {legal.ownerName}
+    <br />
+    {legal.businessName}
+    <br />
+    <Address address={legal.address} label="Ladungsfähige Anschrift fehlt" />
+  </p>
+  <p>Inhabergeführtes Einzelunternehmen.</p>
+
+  <h2>Kontakt</h2>
+  <p>
+    Telefon: {legal.phone ?? <MissingConfig label="Telefonnummer fehlt" />}
+    <br />
+    E-Mail: {legal.email ? <a href={`mailto:${legal.email}`}>{legal.email}</a> : <MissingConfig label="E-Mail-Adresse fehlt" />}
+  </p>
+
+  {legal.hasVatId === true && (
+    <>
+      <h2>Umsatzsteuer-ID</h2>
+      <p>
+        Umsatzsteuer-Identifikationsnummer gemäß § 27a Umsatzsteuergesetz:
+        <br />
+        {legal.vatId ?? <MissingConfig label="USt-IdNr. fehlt" />}
+      </p>
+    </>
+  )}
+  {legal.hasVatId === null && (
+    <p>
+      <MissingConfig label="Angabe zur USt-IdNr. fehlt" hint="hasVatId in src/config/legal.ts setzen" />
+    </p>
+  )}
+  {legal.economicId && (
+    <>
+      <h2>Wirtschafts-Identifikationsnummer</h2>
+      <p>{legal.economicId}</p>
+    </>
+  )}
+  {legal.isRegistered === true && legal.register && (
+    <>
+      <h2>Registereintrag</h2>
+      <p>
+        Registergericht: {legal.register.court}
+        <br />
+        Registernummer: {legal.register.number}
+      </p>
+    </>
+  )}
+  {legal.isRegistered === null && (
+    <p>
+      <MissingConfig label="Angabe zum Registereintrag fehlt" hint="isRegistered in src/config/legal.ts setzen" />
+    </p>
+  )}
+
+  <h2>Verantwortlich für den Inhalt nach § 18 Abs. 2 MStV</h2>
+  <p>
+    {legal.editorialResponsible?.name ?? <MissingConfig label="Name fehlt" />}
+    <br />
+    <Address address={legal.editorialResponsible?.address ?? null} label="Anschrift fehlt" />
+  </p>
+
+  <h2>Verbraucherstreitbeilegung</h2>
+  <p>Ich bin nicht bereit und nicht verpflichtet, an Streitbeilegungsverfahren vor einer Verbraucherschlichtungsstelle teilzunehmen.</p>
+
+  <h2>Haftung für Links</h2>
+  <p>
+    Diese Website enthält Links zu externen Websites Dritter, auf deren Inhalte ich keinen Einfluss habe. Für die Inhalte der verlinkten
+    Seiten ist stets der jeweilige Anbieter oder Betreiber verantwortlich. Bei Bekanntwerden von Rechtsverletzungen werden entsprechende
+    Links umgehend entfernt.
+  </p>
+
+  <h2>Markenhinweis</h2>
+  <p>SQUORA ist eine eigenständige Produktmarke. Weitere genannte Produkt- und Markennamen sind Eigentum der jeweiligen Inhaber.</p>
+</LegalLayout>

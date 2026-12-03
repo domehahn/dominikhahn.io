@@ -1,0 +1,18 @@
+---
+export interface Props {
+  items: { date: string; title: string; text?: string }[];
+  label?: string;
+}
+const { items, label = 'Timeline' } = Astro.props;
+---
+
+<ol class="not-prose relative ml-2 border-l border-line" aria-label={label}>
+  {items.map((item) => (
+    <li class="relative pb-6 pl-6 last:pb-0">
+      <span class="absolute top-1.5 -left-[5px] size-2.5 rounded-full border-2 border-bg bg-accent" aria-hidden="true" />
+      <p class="font-mono text-xs text-fg-subtle">{item.date}</p>
+      <p class="mt-1 font-semibold text-fg">{item.title}</p>
+      {item.text && <p class="mt-1 text-sm leading-relaxed text-fg-muted">{item.text}</p>}
+    </li>
+  ))}
+</ol>

@@ -1,0 +1,261 @@
+---
+import { ArrowRight, Mail, ExternalLink } from '@lucide/astro';
+import BaseLayout from '~/layouts/BaseLayout.astro';
+import ArchitectureVisual from '~/components/home/ArchitectureVisual.astro';
+import SectionHeading from '~/components/ui/SectionHeading.astro';
+import ServiceIcon from '~/components/ui/ServiceIcon.astro';
+import ProjectCard from '~/components/projects/ProjectCard.astro';
+import PostCard from '~/components/blog/PostCard.astro';
+import StatusBadge from '~/components/ui/StatusBadge.astro';
+import { services } from '~/config/services';
+import { site, type Locale } from '~/config/site';
+import { getPosts, getProjects, projectUrl } from '~/lib/content';
+import { localizePath, otherLocale } from '~/i18n/routing';
+import { useTranslations } from '~/i18n/ui';
+
+export interface Props {
+  lang: Locale;
+}
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+const projects = await getProjects(lang);
+const spotlight = projects.find((p) => p.data.slug === 'squora');
+const featured = projects.filter((p) => p.data.featured && p !== spotlight).slice(0, 3);
+const posts = (await getPosts(lang)).slice(0, 3);
+
+const copy =
+  lang === 'de'
+    ? {
+        title: undefined,
+        description:
+          'Dominik Hahn · DH Agentic Consulting: Agentic AI, Software Engineering, DevSecOps und digitale Lösungen. Eigene Produkte, Open Source und technischer Blog.',
+        heroSub: 'Intelligente Technologien. Sichere Systeme. Innovative digitale Lösungen.',
+        heroText:
+          'Ich verbinde moderne Softwareentwicklung, agentische KI und sichere Architekturen zu Lösungen mit praktischem Nutzen — für regionale Unternehmen ebenso wie für technisch anspruchsvolle Vorhaben.',
+        expertiseEyebrow: 'Kompetenzfelder',
+        expertiseTitle: 'Vier Schwerpunkte, ein Anspruch: Technik, die trägt.',
+        projectsEyebrow: 'Projekte',
+        projectsTitle: 'Eigene Produkte und Werkzeuge',
+        spotlightEyebrow: 'Produkt-Spotlight',
+        articlesEyebrow: 'Blog',
+        articlesTitle: 'Technische Einblicke',
+        ctaEyebrow: 'Kontakt',
+        ctaTitle: 'Ein Vorhaben, eine Frage, eine Idee?',
+        ctaText:
+          'Schreiben Sie mir kurz, worum es geht. Ich melde mich mit einer ehrlichen Einschätzung, ob und wie ich unterstützen kann.',
+      }
+    : {
+        title: undefined,
+        description:
+          'Dominik Hahn · DH Agentic Consulting: agentic AI, software engineering, DevSecOps and digital solutions. Own products, open source and a technical blog.',
+        heroSub: 'Intelligent technologies. Secure systems. Innovative digital solutions.',
+        heroText:
+          'I combine modern software engineering, agentic AI and secure architectures into solutions with practical value — for regional businesses as well as technically demanding initiatives.',
+        expertiseEyebrow: 'Expertise',
+        expertiseTitle: 'Four focus areas, one standard: technology that holds up.',
+        projectsEyebrow: 'Projects',
+        projectsTitle: 'Own products and tools',
+        spotlightEyebrow: 'Product spotlight',
+        articlesEyebrow: 'Blog',
+        articlesTitle: 'Technical insights',
+        ctaEyebrow: 'Contact',
+        ctaTitle: 'A project, a question, an idea?',
+        ctaText: 'Send me a short note about what you have in mind. I will reply with an honest assessment of whether and how I can help.',
+      };
+---
+
+<BaseLayout
+  lang={lang}
+  title={copy.title}
+  description={copy.description}
+  alternates={{ [otherLocale(lang)]: localizePath('/', otherLocale(lang)) }}
+>
+  <!-- Hero -->
+  <section class="relative overflow-hidden border-b border-line" aria-labelledby="hero-title">
+    <div
+      class="tech-grid pointer-events-none absolute inset-0 [mask-image:radial-gradient(ellipse_at_70%_40%,black,transparent_75%)]"
+      aria-hidden="true"
+    ></div>
+    <div class="hero-glow pointer-events-none absolute inset-0" aria-hidden="true"></div>
+    <div class="container-page relative grid items-center gap-12 py-16 sm:py-20 lg:grid-cols-[1.1fr_0.9fr] lg:py-28">
+      <div>
+        <p class="eyebrow flex items-center gap-3">
+          <span class="inline-block h-px w-8 bg-accent" aria-hidden="true"></span>
+          {site.business} · {site.slogan}
+        </p>
+        <h1
+          id="hero-title"
+          class="mt-6 font-display text-[2.75rem] leading-[1.02] font-semibold tracking-tight text-fg sm:text-6xl lg:text-7xl"
+        >
+          Engineering the <span class="text-accent">Next Level.</span>
+        </h1>
+        <p class="mt-6 font-display text-xl font-medium text-fg sm:text-2xl">{copy.heroSub}</p>
+        <p class="mt-5 max-w-xl text-lg leading-relaxed text-fg-muted">{copy.heroText}</p>
+        <div class="mt-9 flex flex-wrap gap-3">
+          <a href={localizePath('/projects', lang)} class="btn btn-primary">
+            {t('cta.projects')}
+            <ArrowRight size={18} aria-hidden="true" />
+          </a>
+          <a href={localizePath('/contact', lang)} class="btn btn-secondary">
+            {t('cta.contact')}
+          </a>
+        </div>
+      </div>
+      <div class="mx-auto w-full max-w-md lg:max-w-none">
+        <ArchitectureVisual lang={lang} />
+      </div>
+    </div>
+  </section>
+
+  <!-- Expertise -->
+  <section class="container-page py-20 sm:py-24" aria-labelledby="expertise-title">
+    <SectionHeading eyebrow={copy.expertiseEyebrow} title={copy.expertiseTitle} id="expertise-title" />
+    <div class="mt-12 grid gap-5 md:grid-cols-2">
+      {services.map((s, i) => (
+        <article class="card card-interactive group relative flex flex-col p-7">
+          <div class="flex items-center justify-between">
+            <ServiceIcon icon={s.icon} />
+            <span class="font-mono text-xs text-fg-subtle" aria-hidden="true">
+              0{i + 1}
+            </span>
+          </div>
+          <h3 class="mt-6 font-display text-2xl font-semibold">
+            <a
+              href={localizePath(`/services/${s.slug}`, lang)}
+              class="after:absolute after:inset-0 after:content-[''] group-hover:text-accent"
+            >
+              {s.title[lang]}
+            </a>
+          </h3>
+          <p class="mt-3 leading-relaxed text-fg-muted">{s.short[lang]}</p>
+          <ul class="mt-6 flex flex-wrap gap-2">
+            {s.topics[lang].map((topic) => (
+              <li class="chip">{topic}</li>
+            ))}
+          </ul>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <!-- SQUORA spotlight -->
+  {spotlight && (
+    <section class="border-y border-line bg-bg-subtle" aria-labelledby="spotlight-title">
+      <div class="container-page grid gap-10 py-20 sm:py-24 lg:grid-cols-[1fr_1fr] lg:items-center">
+        <div>
+          <p class="eyebrow">{copy.spotlightEyebrow}</p>
+          <h2 id="spotlight-title" class="mt-3 font-display text-4xl font-semibold sm:text-5xl">
+            {spotlight.data.title}
+          </h2>
+          {spotlight.data.subtitle && <p class="mt-3 font-display text-xl text-fg">{spotlight.data.subtitle}</p>}
+          <p class="mt-5 max-w-xl text-lg leading-relaxed text-fg-muted">{spotlight.data.summary ?? spotlight.data.description}</p>
+          <div class="mt-6 flex flex-wrap items-center gap-3">
+            <StatusBadge status={spotlight.data.status} lang={lang} />
+            <span class="chip">{t('projects.separateBrand')}</span>
+          </div>
+          <div class="mt-8 flex flex-wrap gap-3">
+            <a href={projectUrl(spotlight)} class="btn btn-primary">
+              {t('cta.learnMore')}
+              <ArrowRight size={18} aria-hidden="true" />
+            </a>
+            {spotlight.data.websiteUrl && (
+              <a href={spotlight.data.websiteUrl} class="btn btn-secondary" target="_blank" rel="noopener noreferrer">
+                {new URL(spotlight.data.websiteUrl).hostname}
+                <ExternalLink size={16} aria-hidden="true" />
+                <span class="sr-only">{t('common.externalLink')}</span>
+              </a>
+            )}
+          </div>
+        </div>
+        <div class="card relative overflow-hidden p-6 sm:p-8">
+          <div
+            class="tech-grid pointer-events-none absolute inset-0 opacity-60 [mask-image:linear-gradient(to_left,black,transparent)]"
+            aria-hidden="true"
+          />
+          <ul class="relative grid gap-4">
+            {spotlight.data.highlights.map((h, i) => (
+              <li class="flex gap-4 rounded-xl border border-line bg-bg p-5">
+                <span class="font-mono text-xs text-accent">0{i + 1}</span>
+                <span>
+                  <span class="block font-display font-semibold text-fg">{h.title}</span>
+                  {h.text && <span class="mt-1 block text-sm text-fg-muted">{h.text}</span>}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+    </section>
+  )}
+
+  <!-- Featured projects -->
+  <section class="container-page py-20 sm:py-24" aria-labelledby="projects-title">
+    <div class="flex flex-wrap items-end justify-between gap-6">
+      <SectionHeading eyebrow={copy.projectsEyebrow} title={copy.projectsTitle} id="projects-title" />
+      <a href={localizePath('/projects', lang)} class="inline-flex items-center gap-1.5 font-semibold text-accent hover:underline">
+        {t('cta.allProjects')}
+        <ArrowRight size={16} aria-hidden="true" />
+      </a>
+    </div>
+    {featured.length > 0 ? (
+      <div class="mt-12 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+        {featured.map((project) => (
+          <ProjectCard project={project} />
+        ))}
+      </div>
+    ) : (
+      <p class="mt-10 max-w-2xl text-fg-muted">{t('projects.empty')}</p>
+    )}
+  </section>
+
+  <!-- Latest articles -->
+  <section class="border-t border-line" aria-labelledby="articles-title">
+    <div class="container-page py-20 sm:py-24">
+      <div class="flex flex-wrap items-end justify-between gap-6">
+        <SectionHeading eyebrow={copy.articlesEyebrow} title={copy.articlesTitle} id="articles-title" />
+        <a href={localizePath('/blog', lang)} class="inline-flex items-center gap-1.5 font-semibold text-accent hover:underline">
+          {t('cta.allArticles')}
+          <ArrowRight size={16} aria-hidden="true" />
+        </a>
+      </div>
+      {posts.length > 0 ? (
+        <div class="mt-12 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+          {posts.map((post) => (
+            <PostCard post={post} />
+          ))}
+        </div>
+      ) : (
+        <p class="mt-10 text-fg-muted">{t('blog.empty')}</p>
+      )}
+    </div>
+  </section>
+
+  <!-- Contact CTA -->
+  <section class="container-page pb-4" aria-labelledby="cta-title">
+    <div class="card relative overflow-hidden px-7 py-12 sm:px-12 sm:py-16">
+      <div
+        class="tech-grid pointer-events-none absolute inset-0 [mask-image:linear-gradient(to_left,black,transparent_70%)]"
+        aria-hidden="true"
+      ></div>
+      <div class="relative max-w-2xl">
+        <p class="eyebrow">{copy.ctaEyebrow}</p>
+        <h2 id="cta-title" class="mt-3 font-display text-3xl font-semibold sm:text-4xl">
+          {copy.ctaTitle}
+        </h2>
+        <p class="mt-4 text-lg leading-relaxed text-fg-muted">{copy.ctaText}</p>
+        <a href={localizePath('/contact', lang)} class="btn btn-primary mt-8">
+          <Mail size={18} aria-hidden="true" />
+          {t('cta.contact')}
+        </a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .hero-glow {
+    background:
+      radial-gradient(40rem 24rem at 80% 30%, var(--glow), transparent 70%),
+      radial-gradient(30rem 20rem at 10% 90%, var(--glow), transparent 70%);
+  }
+</style>

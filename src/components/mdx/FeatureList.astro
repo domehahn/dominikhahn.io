@@ -1,0 +1,19 @@
+---
+import { Check } from '@lucide/astro';
+export interface Props {
+  items: { title: string; text?: string }[];
+}
+const { items } = Astro.props;
+---
+
+<ul class="not-prose grid gap-3 sm:grid-cols-2">
+  {items.map((item) => (
+    <li class="card flex gap-3 p-4">
+      <Check size={18} aria-hidden="true" class="mt-0.5 shrink-0 text-accent" />
+      <div>
+        <p class="font-semibold text-fg">{item.title}</p>
+        {item.text && <p class="mt-1 text-sm leading-relaxed text-fg-muted">{item.text}</p>}
+      </div>
+    </li>
+  ))}
+</ul>

@@ -1,0 +1,66 @@
+---
+/**
+ * Brand logo. Both theme variants are rendered; CSS (.logo-light / .logo-dark in global.css)
+ * shows the one matching the active theme. Assets are derived losslessly from the supplied
+ * originals in assets/brand/originals (see docs/branding.md).
+ */
+import { Picture } from 'astro:assets';
+import horizontalLight from '~/assets/brand/logo-horizontal-light.png';
+import horizontalDark from '~/assets/brand/logo-horizontal-dark.png';
+import fullLight from '~/assets/brand/logo-full-light.png';
+import fullDark from '~/assets/brand/logo-full-dark.png';
+import symbolLight from '~/assets/brand/symbol-light.png';
+import symbolDark from '~/assets/brand/symbol-dark.png';
+
+export interface Props {
+  variant?: 'horizontal' | 'full' | 'symbol';
+  /** Rendered height in CSS pixels. */
+  height?: number;
+  alt?: string;
+  loading?: 'eager' | 'lazy';
+  class?: string;
+}
+
+const {
+  variant = 'horizontal',
+  height = 40,
+  alt = 'Dominik Hahn · DH Agentic Consulting',
+  loading = 'eager',
+  class: className,
+} = Astro.props;
+const sources = {
+  horizontal: { light: horizontalLight, dark: horizontalDark },
+  full: { light: fullLight, dark: fullDark },
+  symbol: { light: symbolLight, dark: symbolDark },
+}[variant];
+
+const widthFor = (img: { width: number; height: number }) => Math.round((img.width / img.height) * height);
+---
+
+<span class:list={['inline-flex items-center', className]}>
+  <Picture
+    src={sources.light}
+    alt={alt}
+    width={widthFor(sources.light)}
+    height={height}
+    densities={[1, 2]}
+    formats={['avif', 'webp']}
+    loading={loading}
+    decoding="async"
+    fetchpriority={loading === 'eager' ? 'high' : 'auto'}
+    class="logo-light block h-auto max-w-full"
+    pictureAttributes={{ class: 'logo-light' }}
+  />
+  <Picture
+    src={sources.dark}
+    alt={alt}
+    width={widthFor(sources.dark)}
+    height={height}
+    densities={[1, 2]}
+    formats={['avif', 'webp']}
+    loading={loading}
+    decoding="async"
+    class="logo-dark block h-auto max-w-full"
+    pictureAttributes={{ class: 'logo-dark' }}
+  />
+</span>

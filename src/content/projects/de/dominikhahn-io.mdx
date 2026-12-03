@@ -1,0 +1,43 @@
+---
+title: dominikhahn.io
+slug: dominikhahn-io
+subtitle: Diese Website — statisch, sicher, ohne Tracking
+description: Persönliche Website mit Blog und Projektplattform auf Basis von Astro, MDX und statischer Suche, ausgeliefert über Cloudflare.
+status: development
+visibility: public
+featured: true
+order: 10
+category: website
+technologies: [Astro, TypeScript, Tailwind CSS, MDX, Pagefind, Cloudflare]
+repositoryUrl: https://github.com/domehahn/dominikhahn.io
+startDate: 2026-12-03
+lastUpdated: 2026-12-03
+relatedArticles: [wie-diese-website-gebaut-ist]
+draft: false
+language: de
+translationKey: project-dominikhahn-io
+---
+
+import TechStack from '~/components/mdx/TechStack.astro';
+import RepoInfo from '~/components/mdx/RepoInfo.astro';
+
+Der Quellcode dieser Website ist öffentlich. Sie dient als Plattform für Projekte und technische Artikel und zugleich als Referenz für eine bewusst einfache, statische Architektur.
+
+<TechStack
+  title="Technologie-Stack"
+  groups={[
+    { label: 'Framework', items: ['Astro', 'TypeScript (strict)', 'MDX'] },
+    { label: 'Design', items: ['Tailwind CSS', 'Semantische Design-Tokens'] },
+    { label: 'Suche', items: ['Pagefind (statischer Index)'] },
+    { label: 'Betrieb', items: ['Cloudflare Static Assets', 'GitHub Actions'] },
+  ]}
+/>
+
+## Repository
+
+<RepoInfo
+  url="https://github.com/domehahn/dominikhahn.io"
+  name="domehahn/dominikhahn.io"
+  description="Quellcode von dominikhahn.io"
+  language="Astro / TypeScript"
+/>

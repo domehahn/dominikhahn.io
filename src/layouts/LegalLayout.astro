@@ -1,0 +1,56 @@
+---
+import { TriangleExclamationPoint } from '@lucide/astro';
+import BaseLayout from './BaseLayout.astro';
+import PageHeader from '~/components/ui/PageHeader.astro';
+import { legalIssues } from '~/config/legal';
+import { routeFromUrl } from '~/i18n/routing';
+
+export interface Props {
+  title: string;
+  description: string;
+}
+const { title, description } = Astro.props;
+const issues = legalIssues();
+const complete = issues.length === 0;
+const crumbs = [
+  { name: 'Home', href: '/' },
+  { name: title, href: routeFromUrl(Astro.url) },
+];
+---
+
+<BaseLayout lang="de" title={title} description={description} noindex={!complete} searchable={false}>
+  <PageHeader lang="de" eyebrow="Rechtliches" title={title} crumbs={crumbs} />
+  <div class="container-page py-12">
+    {!complete && (
+      <aside class="legal-warning mb-10 max-w-3xl rounded-xl p-5" role="note" aria-labelledby="legal-warning-title" data-legal-incomplete>
+        <p id="legal-warning-title" class="flex items-center gap-2 font-semibold">
+          <TriangleExclamationPoint size={18} aria-hidden="true" />
+          Entwurf — nicht für den Produktivbetrieb freigegeben
+        </p>
+        <p class="mt-2 text-sm">
+          Dieser Text ist ein nicht rechtlich geprüfter Entwurf. Folgende Pflichtangaben fehlen oder sind nicht bestätigt (Konfiguration in
+          <code>src/config/legal.ts</code>):
+        </p>
+        <ul class="mt-3 list-disc pl-5 text-sm">
+          {issues.map((i) => (
+            <li>{i.message}</li>
+          ))}
+        </ul>
+      </aside>
+    )}
+    <div class="prose">
+      <slot />
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  .legal-warning {
+    border: 1px solid var(--warning);
+    background: var(--warning-soft);
+    color: var(--fg);
+  }
+  .legal-warning p:first-child {
+    color: var(--warning);
+  }
+</style>

@@ -1,0 +1,15 @@
+---
+import type { GetStaticPaths } from 'astro';
+import ServicePage from '~/views/ServicePage.astro';
+import { services, type ServiceArea } from '~/config/services';
+
+export const getStaticPaths = (() =>
+  services.map((service) => ({ params: { service: service.slug }, props: { service } }))) satisfies GetStaticPaths;
+
+interface Props {
+  service: ServiceArea;
+}
+const { service } = Astro.props;
+---
+
+<ServicePage lang="en" service={service} />

@@ -1,0 +1,23 @@
+---
+import type { GetStaticPaths } from 'astro';
+import BlogListPage from '~/views/BlogListPage.astro';
+import { blogCategoryKeys } from '~/config/taxonomy';
+import { getPosts, type Post } from '~/lib/content';
+
+/** One page per configured category that has at least one published post. */
+export const getStaticPaths = (async () => {
+  const posts = await getPosts('en');
+  return blogCategoryKeys
+    .map((category) => ({ category, posts: posts.filter((p) => p.data.category === category) }))
+    .filter((c) => c.posts.length > 0)
+    .map((c) => ({ params: { category: c.category }, props: { posts: c.posts } }));
+}) satisfies GetStaticPaths;
+
+interface Props {
+  posts: Post[];
+}
+const { posts } = Astro.props;
+const { category } = Astro.params;
+---
+
+<BlogListPage lang="en" mode="category" value={category} posts={posts} />

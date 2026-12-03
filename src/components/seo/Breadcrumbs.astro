@@ -1,0 +1,32 @@
+---
+import { ChevronRight } from '@lucide/astro';
+import { useTranslations } from '~/i18n/ui';
+import type { Crumb } from '~/lib/seo';
+import type { Locale } from '~/config/site';
+
+export interface Props {
+  crumbs: Crumb[];
+  lang: Locale;
+}
+const { crumbs, lang } = Astro.props;
+const t = useTranslations(lang);
+---
+
+<nav aria-label={t('nav.breadcrumb')}>
+  <ol class="flex flex-wrap items-center gap-1.5 font-mono text-xs text-fg-subtle">
+    {crumbs.map((c, i) => (
+      <li class="flex items-center gap-1.5">
+        {i > 0 && <ChevronRight size={12} aria-hidden="true" />}
+        {i === crumbs.length - 1 ? (
+          <span aria-current="page" class="text-fg-muted">
+            {c.name}
+          </span>
+        ) : (
+          <a href={c.href} class="hover:text-accent">
+            {c.name}
+          </a>
+        )}
+      </li>
+    ))}
+  </ol>
+</nav>

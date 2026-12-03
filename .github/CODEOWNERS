@@ -1,0 +1,5 @@
+# All changes — including dependency updates and workflow edits — require owner review.
+*                    @domehahn
+/.github/            @domehahn
+/public/_headers     @domehahn
+/src/config/legal.ts @domehahn

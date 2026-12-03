@@ -1,0 +1,27 @@
+---
+# Template: release announcement. Use the ReleaseNotes component for structured changes.
+---
+
+import ReleaseNotes from '~/components/mdx/ReleaseNotes.astro';
+import Callout from '~/components/mdx/Callout.astro';
+
+<Callout type="warning" title="Entwurf">
+  TODO: Versionsnummer, Datum und Änderungen aus dem tatsächlichen Release übernehmen.
+</Callout>
+
+## Highlights
+
+TODO
+
+<ReleaseNotes
+  version="0.0.0"
+  date="YYYY-MM-DD"
+  changes={[
+    { type: 'added', text: 'TODO' },
+    { type: 'fixed', text: 'TODO' },
+  ]}
+/>
+
+## Upgrade-Hinweise
+
+TODO

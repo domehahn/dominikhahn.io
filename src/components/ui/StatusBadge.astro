@@ -1,0 +1,38 @@
+---
+import { projectStatuses, type ProjectStatus } from '~/config/taxonomy';
+import type { Locale } from '~/config/site';
+
+export interface Props {
+  status: ProjectStatus;
+  lang: Locale;
+}
+const { status, lang } = Astro.props;
+---
+
+<span class="chip" data-status={status}>
+  <span class="status-dot" aria-hidden="true"></span>
+  {projectStatuses[status][lang]}
+</span>
+
+<style>
+  .status-dot {
+    display: inline-block;
+    width: 0.375rem;
+    height: 0.375rem;
+    border-radius: 999px;
+    background: var(--fg-subtle);
+  }
+  [data-status='research'] .status-dot {
+    background: var(--accent-2);
+  }
+  [data-status='development'] .status-dot {
+    background: var(--accent);
+  }
+  [data-status='beta'] .status-dot {
+    background: var(--warning);
+  }
+  [data-status='active'] .status-dot,
+  [data-status='stable'] .status-dot {
+    background: var(--success);
+  }
+</style>

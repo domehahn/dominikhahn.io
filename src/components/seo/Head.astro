@@ -1,0 +1,106 @@
+---
+import { site, type Locale } from '~/config/site';
+import { routeFromUrl } from '~/i18n/routing';
+import { absoluteUrl, jsonLd, ogLocale, pageTitle, personSchema, websiteSchema } from '~/lib/seo';
+import '~/styles/global.css';
+
+export interface Props {
+  lang: Locale;
+  title?: string | undefined;
+  description: string;
+  /** Path of this page, e.g. "/en/blog/foo". Defaults to the current URL path. */
+  path?: string | undefined;
+  /** Translations of this page keyed by locale (path). The current page is added automatically. */
+  alternates?: Partial<Record<Locale, string>> | undefined;
+  canonical?: string | undefined;
+  noindex?: boolean | undefined;
+  ogImage?: string | undefined;
+  ogImageAlt?: string | undefined;
+  ogType?: 'website' | 'article' | 'profile' | undefined;
+  publishedTime?: Date | undefined;
+  modifiedTime?: Date | undefined;
+  tags?: string[] | undefined;
+  structuredData?: Record<string, unknown>[] | undefined;
+}
+
+const {
+  lang,
+  title,
+  description,
+  path = routeFromUrl(Astro.url),
+  alternates = {},
+  canonical,
+  noindex = false,
+  ogImage = '/og-default.png',
+  ogImageAlt = `${site.owner} · ${site.business} — ${site.slogan}`,
+  ogType = 'website',
+  publishedTime,
+  modifiedTime,
+  tags = [],
+  structuredData = [],
+} = Astro.props;
+
+const origin = (Astro.site ?? new URL(site.origin)).origin;
+const canonicalUrl = canonical ?? absoluteUrl(path, origin);
+const fullTitle = pageTitle(title);
+const allAlternates: Partial<Record<Locale, string>> = { ...alternates, [lang]: path };
+const hreflangs = (Object.entries(allAlternates) as [Locale, string][]).map(([l, p]) => ({
+  hreflang: l === 'de' ? 'de-DE' : 'en-US',
+  href: absoluteUrl(p, origin),
+}));
+const xDefault = allAlternates.de ? absoluteUrl(allAlternates.de, origin) : undefined;
+const ogImageUrl = absoluteUrl(ogImage, origin);
+
+const graph = {
+  '@context': 'https://schema.org',
+  '@graph': [websiteSchema(origin, lang), personSchema(origin), ...structuredData],
+};
+---
+
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>{fullTitle}</title>
+<meta name="description" content={description} />
+<link rel="canonical" href={canonicalUrl} />
+{noindex && <meta name="robots" content="noindex, follow" />}
+{hreflangs.length > 1 && hreflangs.map((h) => <link rel="alternate" hreflang={h.hreflang} href={h.href} />)}
+{hreflangs.length > 1 && xDefault && <link rel="alternate" hreflang="x-default" href={xDefault} />}
+<link
+  rel="alternate"
+  type="application/rss+xml"
+  title={`${site.owner} — Blog (${lang.toUpperCase()})`}
+  href={lang === 'de' ? '/rss.xml' : '/en/rss.xml'}
+/>
+<link rel="sitemap" href="/sitemap-index.xml" />
+<meta name="color-scheme" content="light dark" />
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+<meta name="theme-color" content="#05090f" media="(prefers-color-scheme: dark)" />
+<meta name="referrer" content="strict-origin-when-cross-origin" />
+<meta name="author" content={site.owner} />
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
+<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+<link rel="manifest" href="/site.webmanifest" />
+
+<meta property="og:type" content={ogType} />
+<meta property="og:site_name" content={`${site.owner} · ${site.business}`} />
+<meta property="og:title" content={title ?? `${site.owner} · ${site.business}`} />
+<meta property="og:description" content={description} />
+<meta property="og:url" content={canonicalUrl} />
+<meta property="og:locale" content={ogLocale(lang)} />
+{Object.keys(allAlternates)
+  .filter((l) => l !== lang)
+  .map((l) => (
+    <meta property="og:locale:alternate" content={ogLocale(l as Locale)} />
+  ))}
+<meta property="og:image" content={ogImageUrl} />
+<meta property="og:image:alt" content={ogImageAlt} />
+{ogType === 'article' && publishedTime && <meta property="article:published_time" content={publishedTime.toISOString()} />}
+{ogType === 'article' && modifiedTime && <meta property="article:modified_time" content={modifiedTime.toISOString()} />}
+{ogType === 'article' && tags.map((t) => <meta property="article:tag" content={t} />)}
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content={title ?? `${site.owner} · ${site.business}`} />
+<meta name="twitter:description" content={description} />
+<meta name="twitter:image" content={ogImageUrl} />
+
+<script is:inline type="application/ld+json" set:html={jsonLd(graph)} />
+<script is:inline src="/theme-init.js"></script>

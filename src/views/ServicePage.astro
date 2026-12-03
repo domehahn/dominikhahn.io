@@ -1,0 +1,137 @@
+---
+import { ArrowRight, Mail } from '@lucide/astro';
+import BaseLayout from '~/layouts/BaseLayout.astro';
+import PageHeader from '~/components/ui/PageHeader.astro';
+import ServiceIcon from '~/components/ui/ServiceIcon.astro';
+import { services, type ServiceArea } from '~/config/services';
+import type { Locale } from '~/config/site';
+import { localizePath, otherLocale } from '~/i18n/routing';
+import { useTranslations } from '~/i18n/ui';
+import { breadcrumbSchema } from '~/lib/seo';
+
+export interface Props {
+  lang: Locale;
+  service: ServiceArea;
+}
+const { lang, service } = Astro.props;
+const t = useTranslations(lang);
+const path = localizePath(`/services/${service.slug}`, lang);
+const crumbs = [
+  { name: t('nav.home'), href: localizePath('/', lang) },
+  { name: t('nav.services'), href: localizePath('/services', lang) },
+  { name: service.title[lang], href: path },
+];
+const origin = (Astro.site ?? new URL('https://dominikhahn.io')).origin;
+const others = services.filter((s) => s.slug !== service.slug);
+const copy =
+  lang === 'de'
+    ? {
+        topics: 'Themen',
+        questions: 'Typische Fragestellungen',
+        approach: 'Vorgehen',
+        more: 'Weitere Leistungen',
+        cta: 'Sprechen wir über Ihr Vorhaben.',
+      }
+    : {
+        topics: 'Topics',
+        questions: 'Typical questions',
+        approach: 'Approach',
+        more: 'Other services',
+        cta: 'Let us talk about your project.',
+      };
+---
+
+<BaseLayout
+  lang={lang}
+  title={service.title[lang]}
+  description={service.short[lang]}
+  alternates={{ [otherLocale(lang)]: localizePath(`/services/${service.slug}`, otherLocale(lang)) }}
+  structuredData={[
+    {
+      '@type': 'Service',
+      name: service.title[lang],
+      description: service.short[lang],
+      provider: { '@id': `${origin}/#person` },
+      areaServed: lang === 'de' ? 'DE' : undefined,
+      url: new URL(path, origin).href,
+    },
+    breadcrumbSchema(crumbs, origin),
+  ]}
+>
+  <PageHeader lang={lang} eyebrow={t('nav.services')} title={service.title[lang]} description={service.short[lang]} crumbs={crumbs}>
+    <div class="mt-8">
+      <ServiceIcon icon={service.icon} size={24} />
+    </div>
+  </PageHeader>
+
+  <div class="container-page grid gap-14 py-16 lg:grid-cols-[1fr_22rem] lg:py-20">
+    <div class="space-y-14">
+      <p class="max-w-3xl text-xl leading-relaxed text-fg">{service.intro[lang]}</p>
+
+      <section aria-labelledby="questions">
+        <h2 id="questions" class="font-display text-2xl font-semibold">
+          {copy.questions}
+        </h2>
+        <ul class="mt-6 grid gap-3">
+          {service.questions[lang].map((q) => (
+            <li class="card flex gap-3 p-5 text-fg-muted">
+              <ArrowRight size={18} aria-hidden="true" class="mt-1 shrink-0 text-accent" />
+              {q}
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section aria-labelledby="approach">
+        <h2 id="approach" class="font-display text-2xl font-semibold">
+          {copy.approach}
+        </h2>
+        <ol class="mt-6 grid gap-4 sm:grid-cols-2">
+          {service.approach[lang].map((step, i) => (
+            <li class="card p-5">
+              <span class="font-mono text-xs text-accent">0{i + 1}</span>
+              <h3 class="mt-2 font-display font-semibold">{step.title}</h3>
+              <p class="mt-1.5 text-sm leading-relaxed text-fg-muted">{step.text}</p>
+            </li>
+          ))}
+        </ol>
+      </section>
+    </div>
+
+    <aside class="space-y-6 lg:sticky lg:top-24 lg:self-start">
+      <section class="card p-6" aria-labelledby="topics">
+        <h2 id="topics" class="font-display text-lg font-semibold">
+          {copy.topics}
+        </h2>
+        <ul class="mt-4 flex flex-wrap gap-2">
+          {service.topics[lang].map((topic) => (
+            <li class="chip">{topic}</li>
+          ))}
+        </ul>
+      </section>
+      <section class="card p-6" aria-labelledby="cta">
+        <h2 id="cta" class="font-display text-lg font-semibold">
+          {copy.cta}
+        </h2>
+        <a href={localizePath('/contact', lang)} class="btn btn-primary mt-5 w-full">
+          <Mail size={18} aria-hidden="true" />
+          {t('cta.contact')}
+        </a>
+      </section>
+      <nav class="card p-6" aria-labelledby="more">
+        <h2 id="more" class="font-display text-lg font-semibold">
+          {copy.more}
+        </h2>
+        <ul class="mt-4 grid gap-2">
+          {others.map((s) => (
+            <li>
+              <a href={localizePath(`/services/${s.slug}`, lang)} class="text-fg-muted hover:text-accent">
+                {s.title[lang]}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    </aside>
+  </div>
+</BaseLayout>

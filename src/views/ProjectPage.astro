@@ -1,0 +1,234 @@
+---
+import { Image } from 'astro:assets';
+import { render } from 'astro:content';
+import { ExternalLink, BookOpen, GitBranch, Globe } from '@lucide/astro';
+import BaseLayout from '~/layouts/BaseLayout.astro';
+import Breadcrumbs from '~/components/seo/Breadcrumbs.astro';
+import StatusBadge from '~/components/ui/StatusBadge.astro';
+import DraftBadge from '~/components/ui/DraftBadge.astro';
+import PostCard from '~/components/blog/PostCard.astro';
+import ProjectMark from '~/components/projects/ProjectMark.astro';
+import { projectCategories, slugify } from '~/config/taxonomy';
+import { findTranslation, getPosts, postsForProject, projectUrl, type Project } from '~/lib/content';
+import { formatDate, localizePath, otherLocale } from '~/i18n/routing';
+import { useTranslations } from '~/i18n/ui';
+import { breadcrumbSchema } from '~/lib/seo';
+
+export interface Props {
+  project: Project;
+}
+const { project } = Astro.props;
+const { data } = project;
+const lang = data.language;
+const t = useTranslations(lang);
+const { Content } = await render(project);
+const url = projectUrl(project);
+const origin = (Astro.site ?? new URL('https://dominikhahn.io')).origin;
+const crumbs = [
+  { name: t('nav.home'), href: localizePath('/', lang) },
+  { name: t('projects.title'), href: localizePath('/projects', lang) },
+  { name: data.title, href: url },
+];
+const allPosts = await getPosts(lang);
+const related = postsForProject(project, allPosts);
+const updates = related.filter((p) => p.data.category === 'project-updates');
+const articles = related.filter((p) => p.data.category !== 'project-updates');
+const translation = await findTranslation('projects', data.translationKey, otherLocale(lang));
+
+const links = [
+  data.websiteUrl && { href: data.websiteUrl, label: t('common.website'), icon: Globe },
+  data.repositoryUrl && { href: data.repositoryUrl, label: t('common.repository'), icon: GitBranch },
+  data.documentationUrl && { href: data.documentationUrl, label: t('common.documentation'), icon: BookOpen },
+].filter((l): l is { href: string; label: string; icon: typeof Globe } => Boolean(l));
+
+const entity =
+  data.category === 'product'
+    ? {
+        '@type': 'SoftwareApplication',
+        name: data.title,
+        description: data.description,
+        ...(data.websiteUrl ? { url: data.websiteUrl } : {}),
+        ...(data.version ? { softwareVersion: data.version } : {}),
+      }
+    : {
+        '@type': data.repositoryUrl ? 'SoftwareSourceCode' : 'CreativeWork',
+        name: data.title,
+        description: data.description,
+        author: { '@id': `${origin}/#person` },
+        ...(data.repositoryUrl ? { codeRepository: data.repositoryUrl } : {}),
+      };
+---
+
+<BaseLayout
+  lang={lang}
+  title={data.seo.title ?? data.title}
+  description={data.seo.description ?? data.description}
+  noindex={data.seo.noindex || data.draft}
+  alternates={translation ? { [otherLocale(lang)]: translation } : {}}
+  structuredData={[entity, breadcrumbSchema(crumbs, origin)]}
+>
+  <article>
+    <header class="relative overflow-hidden border-b border-line">
+      <div
+        class="tech-grid pointer-events-none absolute inset-0 [mask-image:linear-gradient(to_bottom,black,transparent)]"
+        aria-hidden="true"
+      ></div>
+      <div class="container-page relative pt-10 pb-14">
+        <Breadcrumbs crumbs={crumbs} lang={lang} />
+        {data.draft && (
+          <p class="mt-6">
+            <DraftBadge lang={lang} /> <span class="ml-2 text-sm text-warning">{t('common.draftNotice')}</span>
+          </p>
+        )}
+        <div class="mt-8 flex flex-col gap-6 sm:flex-row sm:items-start">
+          {data.logo ? (
+            <Image src={data.logo} alt={data.logoAlt ?? ''} height={64} class="h-16 w-auto" loading="eager" />
+          ) : (
+            <ProjectMark title={data.title} size="lg" />
+          )}
+          <div class="max-w-3xl">
+            <p class="eyebrow">{projectCategories[data.category][lang]}</p>
+            <h1 class="mt-2 font-display text-4xl font-semibold sm:text-5xl">{data.title}</h1>
+            {data.subtitle && <p class="mt-3 font-display text-xl text-fg">{data.subtitle}</p>}
+            <p class="mt-4 text-lg leading-relaxed text-fg-muted">{data.description}</p>
+            <div class="mt-6 flex flex-wrap items-center gap-2">
+              <StatusBadge status={data.status} lang={lang} />
+              {data.version && <span class="chip">v{data.version}</span>}
+              {data.independentBrand && <span class="chip">{t('projects.separateBrand')}</span>}
+            </div>
+            {links.length > 0 && (
+              <div class="mt-8 flex flex-wrap gap-3">
+                {links.map((l, i) => (
+                  <a
+                    href={l.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class:list={['btn', i === 0 ? 'btn-primary' : 'btn-secondary']}
+                  >
+                    <l.icon size={18} aria-hidden="true" />
+                    {l.label}
+                    <ExternalLink size={14} aria-hidden="true" />
+                    <span class="sr-only">{t('common.externalLink')}</span>
+                  </a>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <div class="container-page grid gap-14 py-14 lg:grid-cols-[1fr_18rem]">
+      <div class="min-w-0">
+        {data.coverImage && (
+          <Image
+            src={data.coverImage}
+            alt={data.coverImageAlt ?? ''}
+            widths={[640, 960, 1280]}
+            sizes="(min-width: 1024px) 800px, 100vw"
+            class="mb-10 w-full rounded-xl border border-line"
+            loading="eager"
+          />
+        )}
+        <div class="prose" data-article>
+          <Content />
+        </div>
+
+        {data.gallery.length > 0 && (
+          <section class="mt-14" aria-label="Gallery">
+            <ul class="grid gap-4 sm:grid-cols-2">
+              {data.gallery.map((g) => (
+                <li>
+                  <figure>
+                    <Image
+                      src={g.src}
+                      alt={g.alt}
+                      widths={[480, 960]}
+                      sizes="(min-width: 640px) 50vw, 100vw"
+                      class="w-full rounded-xl border border-line"
+                      loading="lazy"
+                    />
+                    {g.caption && <figcaption class="mt-2 text-sm text-fg-muted">{g.caption}</figcaption>}
+                  </figure>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+      </div>
+
+      <aside class="space-y-6 lg:sticky lg:top-24 lg:self-start">
+        <dl class="card grid gap-4 p-6 text-sm">
+          <div>
+            <dt class="text-fg-subtle">{t('common.status')}</dt>
+            <dd class="mt-1.5">
+              <StatusBadge status={data.status} lang={lang} />
+            </dd>
+          </div>
+          {data.startDate && (
+            <div>
+              <dt class="text-fg-subtle">{t('projects.started')}</dt>
+              <dd class="mt-1">
+                <time datetime={data.startDate.toISOString()}>{formatDate(data.startDate, lang)}</time>
+              </dd>
+            </div>
+          )}
+          {data.lastUpdated && (
+            <div>
+              <dt class="text-fg-subtle">{t('projects.lastUpdated')}</dt>
+              <dd class="mt-1">
+                <time datetime={data.lastUpdated.toISOString()}>{formatDate(data.lastUpdated, lang)}</time>
+              </dd>
+            </div>
+          )}
+          {data.technologies.length > 0 && (
+            <div>
+              <dt class="text-fg-subtle">{t('common.technologies')}</dt>
+              <dd class="mt-2 flex flex-wrap gap-2">
+                {data.technologies.map((tech) => (
+                  <a class="chip" href={`${localizePath('/projects', lang)}?tech=${encodeURIComponent(slugify(tech))}`}>
+                    {tech}
+                  </a>
+                ))}
+              </dd>
+            </div>
+          )}
+        </dl>
+      </aside>
+    </div>
+
+    {updates.length > 0 && (
+      <section class="border-t border-line" aria-labelledby="updates">
+        <div class="container-page py-14">
+          <h2 id="updates" class="font-display text-2xl font-semibold">
+            {t('projects.updates')}
+          </h2>
+          <div class="mt-8 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+            {updates.map((p) => (
+              <PostCard post={p} />
+            ))}
+          </div>
+        </div>
+      </section>
+    )}
+    {articles.length > 0 && (
+      <section class="border-t border-line" aria-labelledby="articles">
+        <div class="container-page py-14">
+          <h2 id="articles" class="font-display text-2xl font-semibold">
+            {t('projects.articles')}
+          </h2>
+          <div class="mt-8 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+            {articles.map((p) => (
+              <PostCard post={p} />
+            ))}
+          </div>
+        </div>
+      </section>
+    )}
+  </article>
+</BaseLayout>
+
+<script>
+  import { enhanceArticle } from '~/scripts/article';
+  enhanceArticle();
+</script>

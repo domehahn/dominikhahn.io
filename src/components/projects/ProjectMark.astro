@@ -1,0 +1,27 @@
+---
+/**
+ * Neutral typographic tile used when a project has no supplied logo.
+ * Deliberately brand-neutral so it never imitates a product's own identity.
+ */
+export interface Props {
+  title: string;
+  size?: 'md' | 'lg';
+}
+const { title, size = 'md' } = Astro.props;
+const initials = title
+  .split(/[\s-]+/)
+  .map((w) => w[0])
+  .join('')
+  .slice(0, 2)
+  .toUpperCase();
+---
+
+<span
+  class:list={[
+    'inline-flex shrink-0 items-center justify-center rounded-xl border border-line bg-bg-subtle font-mono font-semibold text-fg-muted',
+    size === 'lg' ? 'size-16 text-lg' : 'size-12 text-sm',
+  ]}
+  aria-hidden="true"
+>
+  {initials}
+</span>
