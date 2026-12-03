@@ -1,16 +1,41 @@
 {
-  // Cloudflare Workers with Static Assets — no Worker code, static files only.
+  // Cloudflare Workers with Static Assets. The Worker script handles only /api/* (contact form);
+  // all other paths are served directly from ./dist by the asset layer.
   // Docs: https://developers.cloudflare.com/workers/static-assets/
   "$schema": "./node_modules/wrangler/config-schema.json",
   "name": "dominikhahn-io",
+  "main": "./worker/index.ts",
   "compatibility_date": "2026-12-03",
   "assets": {
     "directory": "./dist",
+    "binding": "ASSETS",
     // Serves dist/404.html with status 404 for unknown paths.
     "not_found_handling": "404-page",
     // /about -> about.html, /about/ -> 301 /about (matches trailingSlash: 'never').
     "html_handling": "auto-trailing-slash",
+    // Only the API reaches the Worker script; static pages never run Worker code.
+    "run_worker_first": ["/api/*"],
   },
+  // Contact form (docs/contact-form.md). Non-secret configuration only; there are no secrets.
+  "vars": {
+    "CONTACT_TO": "info@dominikhahn.io",
+    "CONTACT_FROM": "kontaktformular@dominikhahn.io",
+    "SITE_NAME": "dominikhahn.io",
+  },
+  // Cloudflare Email Service. Restricted to the owner's verified address and one sender,
+  // so the binding can never be abused to mail third parties.
+  "send_email": [
+    {
+      "name": "CONTACT_EMAIL",
+      "allowed_destination_addresses": ["info@dominikhahn.io"],
+      "allowed_sender_addresses": ["kontaktformular@dominikhahn.io"],
+    },
+  ],
+  // Workers Rate Limiting (per Cloudflare location). namespace_id is any account-unique integer string.
+  "ratelimits": [
+    { "name": "CONTACT_RATE_LIMIT_IP", "namespace_id": "4201", "simple": { "limit": 3, "period": 60 } },
+    { "name": "CONTACT_RATE_LIMIT_GLOBAL", "namespace_id": "4202", "simple": { "limit": 20, "period": 60 } },
+  ],
   // Preview URLs (<version>.<name>.<subdomain>.workers.dev) for pull-request previews.
   "preview_urls": true,
   "workers_dev": true,

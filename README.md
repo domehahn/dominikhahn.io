@@ -2,7 +2,7 @@
 
 Personal brand, consulting and technology portfolio of **Dominik Hahn · DH Agentic Consulting** — _Next Level Solutions_.
 
-Static site built with Astro 7, TypeScript (strict), Tailwind CSS 4 and MDX. German is the default language (`/`), English lives under `/en`. No database, no CMS, no tracking. Deployed as static assets on Cloudflare Workers.
+Static site built with Astro 7, TypeScript (strict), Tailwind CSS 4 and MDX. German is the default language (`/`), English lives under `/en`. No database, no CMS, no tracking. Deployed as static assets on Cloudflare Workers, plus a small Worker endpoint for the contact form ([docs/contact-form.md](docs/contact-form.md)).
 
 ## Quick start
 

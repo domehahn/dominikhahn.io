@@ -66,8 +66,8 @@ beforeAll(() => {
 describe('required routes', () => {
   const routes = [
     '/', '/about', '/services', '/services/agentic-ai', '/services/software-engineering', '/services/devsecops', '/services/digital-solutions',
-    '/success-stories', '/contact', '/impressum', '/datenschutz', '/404',
-    '/en', '/en/about', '/en/services', '/en/services/agentic-ai', '/en/success-stories', '/en/contact',
+    '/success-stories', '/contact', '/contact/sent', '/contact/failed', '/impressum', '/datenschutz', '/404',
+    '/en', '/en/about', '/en/services', '/en/services/agentic-ai', '/en/success-stories', '/en/contact', '/en/contact/sent', '/en/contact/failed',
     '/sitemap-index.xml', '/robots.txt', '/_headers',
   ];
   it.each(routes)('%s exists', (r) => expect(resolveRoute(r)).toBe(true));
@@ -245,5 +245,32 @@ describe('legal readiness', () => {
         expect(page!.html.querySelector('meta[name="robots"]')?.getAttribute('content')).toContain('noindex');
       }
     }
+  });
+});
+
+describe('contact form', () => {
+  it('posts to the same-origin API with a hidden honeypot and no third-party resources', () => {
+    for (const route of ['/contact', '/en/contact']) {
+      const page = pages.find((p) => p.route === route);
+      expect(page, route).toBeDefined();
+      const formEl = page!.html.querySelector('form[data-contact-form]');
+      expect(formEl?.getAttribute('action')).toBe('/api/contact');
+      expect(formEl?.getAttribute('method')).toBe('post');
+      for (const name of ['name', 'email', 'message']) {
+        const id = formEl?.querySelector(`[name="${name}"]`)?.getAttribute('id');
+        expect(id && page!.html.querySelector(`label[for="${id}"]`), `${route} label for ${name}`).toBeTruthy();
+      }
+      expect(formEl?.querySelector('[name="website"]')?.closest('[aria-hidden="true"]')).toBeTruthy();
+    }
+  });
+  it('status pages are not indexed', () => {
+    for (const route of ['/contact/sent', '/contact/failed', '/en/contact/sent', '/en/contact/failed']) {
+      const page = pages.find((p) => p.route === route);
+      expect(page?.html.querySelector('meta[name="robots"]')?.getAttribute('content'), route).toContain('noindex');
+    }
+  });
+  it('the privacy policy covers the contact form', () => {
+    const page = pages.find((p) => p.route === '/datenschutz');
+    expect(page?.html.getElementById('kontaktformular')?.text).toContain('Kontaktformular');
   });
 });

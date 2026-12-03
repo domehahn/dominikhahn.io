@@ -13,7 +13,7 @@ flowchart LR
 ```
 
 - **Static output** (`output: 'static'`, `build.format: 'file'`, `trailingSlash: 'never'`): `/about` is `about.html`. Cloudflare `html_handling: auto-trailing-slash` serves it without a slash and redirects `/about/`.
-- **No runtime compute.** Wrangler deploys assets only (no `main` script). A future server feature (e.g. contact form) must be isolated in its own Worker route and documented in SECURITY.md.
+- **Almost no runtime compute.** Pages are static assets. The only Worker code is the contact form endpoint `POST /api/contact` (`worker/`); `assets.run_worker_first: ["/api/*"]` keeps every other request on the asset layer. See [contact-form.md](contact-form.md).
 - **Hydration:** no UI framework islands. A few small, bundled vanilla TS modules: header (theme, mobile menu), search dialog, project filters, article enhancements (copy buttons, table wrappers, anchors, lazy Mermaid). React was not needed.
 
 ## Internationalisation

@@ -1,6 +1,6 @@
 # Deployment (Cloudflare Workers Static Assets)
 
-The site is deployed as **static assets only** — `wrangler.jsonc` has no `main` script, so no Worker code runs. This follows Cloudflare's current recommendation for static Astro sites ([Astro on Workers](https://developers.cloudflare.com/workers/framework-guides/web-apps/astro/), [Static Assets](https://developers.cloudflare.com/workers/static-assets/)).
+The site is deployed as **static assets** plus one small Worker script (`worker/index.ts`) that handles only `/api/*`, i.e. the contact form ([contact-form.md](contact-form.md)). All page requests are served by the asset layer without running Worker code. This follows Cloudflare's current recommendation for static Astro sites ([Astro on Workers](https://developers.cloudflare.com/workers/framework-guides/web-apps/astro/), [Static Assets](https://developers.cloudflare.com/workers/static-assets/)).
 
 > Nothing in this repository deploys or changes DNS by itself. Production deployment requires the steps below to be done deliberately by the owner.
 
@@ -9,6 +9,7 @@ The site is deployed as **static assets only** — `wrangler.jsonc` has no `main
 | File                            | Purpose                                                                                                                                         |
 | ------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
 | `wrangler.jsonc`                | Worker name `dominikhahn-io`, `assets.directory: ./dist`, `not_found_handling: 404-page`, `html_handling: auto-trailing-slash`, preview URLs on |
+| `worker/index.ts`               | Contact form endpoint `POST /api/contact` (Email Service + rate-limit bindings, see contact-form.md)                                            |
 | `public/_headers`               | Security + cache headers (copied to `dist/_headers`)                                                                                            |
 | `.github/workflows/ci.yml`      | PR validation; optional preview upload                                                                                                          |
 | `.github/workflows/release.yml` | Tag/manual release: build, tests, SBOM, readiness gate, deploy                                                                                  |
@@ -29,7 +30,8 @@ The site is deployed as **static assets only** — `wrangler.jsonc` has no `main
 1. Cloudflare: create an API token (template "Edit Cloudflare Workers", restrict to the account).
 2. GitHub → Settings → Environments: create `production` (required reviewer: owner; deployment branches/tags: `v*` tags and `main`) and `preview`. Add both secrets to each environment.
 3. GitHub → Settings → Variables: set `CLOUDFLARE_DEPLOY_ENABLED=true` (and optionally `CLOUDFLARE_PREVIEW_ENABLED=true`).
-4. Complete the legal configuration until `pnpm check:production` passes (see legal-configuration.md). The release workflow refuses to deploy otherwise.
+4. Contact form: verify the destination address and onboard the domain for Email Sending (see contact-form.md › One-time owner setup).
+5. Complete the legal configuration until `pnpm check:production` passes (see legal-configuration.md). The release workflow refuses to deploy otherwise.
 
 ## Manual deployment (local)
 

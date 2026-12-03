@@ -1,5 +1,5 @@
 ---
-import { Mail, Clock, ShieldCheck, ArrowRight } from '@lucide/astro';
+import { Mail, Clock, ShieldCheck, Send } from '@lucide/astro';
 import BaseLayout from '~/layouts/BaseLayout.astro';
 import PageHeader from '~/components/ui/PageHeader.astro';
 import MissingConfig from '~/components/ui/MissingConfig.astro';
@@ -7,6 +7,7 @@ import { configuredSocial, site, type Locale } from '~/config/site';
 import { localizePath, otherLocale } from '~/i18n/routing';
 import { useTranslations } from '~/i18n/ui';
 import { breadcrumbSchema } from '~/lib/seo';
+import { LIMITS } from '../../worker/contact';
 
 export interface Props {
   lang: Locale;
@@ -21,10 +22,35 @@ const origin = (Astro.site ?? new URL('https://dominikhahn.io')).origin;
 const copy =
   lang === 'de'
     ? {
-        desc: 'Kontakt zu Dominik Hahn · DH Agentic Consulting — per E-Mail, unkompliziert und ohne Kontaktformular-Tracking.',
+        desc: 'Kontakt zu Dominik Hahn · DH Agentic Consulting — per Kontaktformular oder E-Mail, ohne Tracking.',
         intro:
-          'Am einfachsten erreichen Sie mich per E-Mail. Beschreiben Sie kurz Ihr Vorhaben, den zeitlichen Rahmen und was Sie sich von einer Zusammenarbeit erwarten.',
-        email: 'E-Mail',
+          'Schreiben Sie mir über das Formular oder per E-Mail. Beschreiben Sie kurz Ihr Vorhaben, den zeitlichen Rahmen und was Sie sich von einer Zusammenarbeit erwarten.',
+        formTitle: 'Nachricht senden',
+        name: 'Name',
+        emailField: 'E-Mail-Adresse',
+        company: 'Unternehmen',
+        optional: 'optional',
+        message: 'Ihre Nachricht',
+        messageHint: `Mindestens ${LIMITS.minMessage} Zeichen.`,
+        honeypot: 'Bitte dieses Feld leer lassen',
+        required: 'Pflichtfeld',
+        notice: 'Mit dem Absenden werden Ihre Angaben zur Bearbeitung Ihrer Anfrage an mich übermittelt. Weitere Informationen:',
+        noticeLink: 'Datenschutzerklärung',
+        submit: 'Nachricht senden',
+        sending: 'Wird gesendet …',
+        errors: {
+          name: 'Bitte geben Sie Ihren Namen an.',
+          email: 'Bitte geben Sie eine gültige E-Mail-Adresse an.',
+          company: `Bitte höchstens ${LIMITS.company} Zeichen.`,
+          message: `Bitte schreiben Sie mindestens ${LIMITS.minMessage} und höchstens ${LIMITS.message} Zeichen.`,
+        },
+        status: {
+          sent: 'Vielen Dank! Ihre Nachricht ist angekommen. Ich melde mich so bald wie möglich.',
+          invalid: 'Bitte prüfen Sie die markierten Felder.',
+          rate_limited: 'Zu viele Anfragen in kurzer Zeit. Bitte versuchen Sie es in einer Minute erneut.',
+          failed: 'Die Nachricht konnte gerade nicht gesendet werden. Bitte schreiben Sie mir direkt per E-Mail.',
+        },
+        email: 'Direkt per E-Mail',
         write: 'E-Mail schreiben',
         missingEmail: 'Kontakt-E-Mail nicht konfiguriert (src/config/site.ts)',
         tipsTitle: 'Hilfreiche Angaben',
@@ -35,16 +61,41 @@ const copy =
         ],
         privacyTitle: 'Datenschutz',
         privacy:
-          'Ihre Nachricht wird ausschließlich zur Bearbeitung Ihrer Anfrage verwendet. Diese Website setzt keine Tracking-Cookies und keine Analyse-Werkzeuge ein.',
+          'Ihre Nachricht wird ausschließlich zur Bearbeitung Ihrer Anfrage verwendet und per E-Mail an mich zugestellt; das Formular speichert nichts. Diese Website setzt keine Tracking-Cookies und keine Analyse-Werkzeuge ein.',
         privacyLink: 'Datenschutzerklärung',
         profiles: 'Profile',
         response: 'Ich antworte in der Regel persönlich und so zeitnah wie möglich.',
       }
     : {
-        desc: 'Contact Dominik Hahn · DH Agentic Consulting — via e-mail, straightforward and without contact form tracking.',
+        desc: 'Contact Dominik Hahn · DH Agentic Consulting — via contact form or e-mail, without tracking.',
         intro:
-          'The easiest way to reach me is by e-mail. Briefly describe your project, the time frame and what you expect from working together.',
-        email: 'E-mail',
+          'Write to me using the form or by e-mail. Briefly describe your project, the time frame and what you expect from working together.',
+        formTitle: 'Send a message',
+        name: 'Name',
+        emailField: 'E-mail address',
+        company: 'Company',
+        optional: 'optional',
+        message: 'Your message',
+        messageHint: `At least ${LIMITS.minMessage} characters.`,
+        honeypot: 'Please leave this field empty',
+        required: 'required',
+        notice: 'When you submit the form, your details are sent to me to handle your request. More information:',
+        noticeLink: 'Privacy policy (German)',
+        submit: 'Send message',
+        sending: 'Sending …',
+        errors: {
+          name: 'Please enter your name.',
+          email: 'Please enter a valid e-mail address.',
+          company: `Please use at most ${LIMITS.company} characters.`,
+          message: `Please write at least ${LIMITS.minMessage} and at most ${LIMITS.message} characters.`,
+        },
+        status: {
+          sent: 'Thank you! Your message has arrived. I will get back to you as soon as possible.',
+          invalid: 'Please check the highlighted fields.',
+          rate_limited: 'Too many requests in a short time. Please try again in a minute.',
+          failed: 'The message could not be sent right now. Please write to me directly by e-mail.',
+        },
+        email: 'Directly by e-mail',
         write: 'Write an e-mail',
         missingEmail: 'Contact e-mail not configured (src/config/site.ts)',
         tipsTitle: 'Helpful details',
@@ -54,7 +105,8 @@ const copy =
           'Is there a desired time frame?',
         ],
         privacyTitle: 'Privacy',
-        privacy: 'Your message is used solely to handle your request. This website uses no tracking cookies and no analytics tools.',
+        privacy:
+          'Your message is used solely to handle your request and is delivered to me by e-mail; the form stores nothing. This website uses no tracking cookies and no analytics tools.',
         privacyLink: 'Privacy policy (German)',
         profiles: 'Profiles',
         response: 'I usually reply personally and as soon as possible.',
@@ -71,29 +123,150 @@ const copy =
   <PageHeader lang={lang} eyebrow={site.business} title={t('contact.title')} description={copy.intro} crumbs={crumbs} />
 
   <div class="container-page grid gap-8 py-14 lg:grid-cols-[1.3fr_1fr] lg:py-16">
-    <section class="card p-7 sm:p-9" aria-labelledby="email-heading">
+    <section class="card p-7 sm:p-9" aria-labelledby="form-heading">
       <span
         class="inline-flex size-11 items-center justify-center rounded-lg border border-line bg-bg-subtle text-accent"
         aria-hidden="true"
       >
-        <Mail size={22} />
+        <Send size={22} />
       </span>
-      <h2 id="email-heading" class="mt-6 font-display text-2xl font-semibold">
-        {copy.email}
+      <h2 id="form-heading" class="mt-6 font-display text-2xl font-semibold">
+        {copy.formTitle}
       </h2>
-      {site.email ? (
-        <>
-          <p class="mt-3 font-mono text-lg break-all text-fg">{site.email}</p>
-          <a href={`mailto:${site.email}`} class="btn btn-primary mt-7">
-            {copy.write}
-            <ArrowRight size={18} aria-hidden="true" />
+
+      <form
+        class="mt-6 grid gap-5"
+        action="/api/contact"
+        method="post"
+        data-contact-form
+        data-status-sent={copy.status.sent}
+        data-status-invalid={copy.status.invalid}
+        data-status-rate-limited={copy.status.rate_limited}
+        data-status-failed={copy.status.failed}
+        data-sending={copy.sending}
+      >
+        <input type="hidden" name="lang" value={lang} />
+        <input type="hidden" name="started" value="" data-contact-started />
+
+        <div
+          class="rounded-lg border border-line bg-bg-subtle p-4 text-sm"
+          role="status"
+          aria-live="polite"
+          tabindex="-1"
+          hidden
+          data-contact-status
+        ></div>
+
+        <div class="grid gap-5 sm:grid-cols-2">
+          <div>
+            <label for="contact-name" class="field-label">
+              {copy.name}{' '}
+              <span class="text-fg-muted" aria-hidden="true">
+                *
+              </span>
+            </label>
+            <input
+              id="contact-name"
+              name="name"
+              type="text"
+              class="field-input"
+              autocomplete="name"
+              required
+              minlength="2"
+              maxlength={LIMITS.name}
+              aria-describedby="contact-name-error"
+            />
+            <p id="contact-name-error" class="field-error" hidden data-error-for="name">
+              {copy.errors.name}
+            </p>
+          </div>
+          <div>
+            <label for="contact-email" class="field-label">
+              {copy.emailField}{' '}
+              <span class="text-fg-muted" aria-hidden="true">
+                *
+              </span>
+            </label>
+            <input
+              id="contact-email"
+              name="email"
+              type="email"
+              class="field-input"
+              autocomplete="email"
+              required
+              maxlength={LIMITS.email}
+              aria-describedby="contact-email-error"
+            />
+            <p id="contact-email-error" class="field-error" hidden data-error-for="email">
+              {copy.errors.email}
+            </p>
+          </div>
+        </div>
+
+        <div>
+          <label for="contact-company" class="field-label">
+            {copy.company} <span class="font-normal text-fg-muted">({copy.optional})</span>
+          </label>
+          <input
+            id="contact-company"
+            name="company"
+            type="text"
+            class="field-input"
+            autocomplete="organization"
+            maxlength={LIMITS.company}
+            aria-describedby="contact-company-error"
+          />
+          <p id="contact-company-error" class="field-error" hidden data-error-for="company">
+            {copy.errors.company}
+          </p>
+        </div>
+
+        <div>
+          <label for="contact-message" class="field-label">
+            {copy.message}{' '}
+            <span class="text-fg-muted" aria-hidden="true">
+              *
+            </span>
+          </label>
+          <textarea
+            id="contact-message"
+            name="message"
+            class="field-input min-h-48 resize-y"
+            rows="7"
+            required
+            minlength={LIMITS.minMessage}
+            maxlength={LIMITS.message}
+            aria-describedby="contact-message-hint contact-message-error"
+          ></textarea>
+          <p id="contact-message-hint" class="mt-1.5 text-sm text-fg-muted">
+            {copy.messageHint}
+          </p>
+          <p id="contact-message-error" class="field-error" hidden data-error-for="message">
+            {copy.errors.message}
+          </p>
+        </div>
+
+        {/* Honeypot: invisible to people and assistive technology, filled in by many bots. */}
+        <div class="sr-only" aria-hidden="true">
+          <label for="contact-website">{copy.honeypot}</label>
+          <input id="contact-website" name="website" type="text" tabindex="-1" autocomplete="off" />
+        </div>
+
+        <p class="text-sm text-fg-muted">
+          {copy.notice}{' '}
+          <a href="/datenschutz#kontaktformular" hreflang="de" class="link">
+            {copy.noticeLink}
           </a>
-        </>
-      ) : (
-        <p class="mt-4">
-          <MissingConfig label={t('config.missing')} hint={copy.missingEmail} />
         </p>
-      )}
+
+        <div>
+          <button type="submit" class="btn btn-primary" data-contact-submit>
+            <span data-contact-submit-label>{copy.submit}</span>
+            <Send size={18} aria-hidden="true" />
+          </button>
+        </div>
+      </form>
+
       <p class="mt-8 flex items-start gap-2 text-sm text-fg-muted">
         <Clock size={16} aria-hidden="true" class="mt-0.5 shrink-0" />
         {copy.response}
@@ -111,6 +284,24 @@ const copy =
     </section>
 
     <div class="grid content-start gap-8">
+      <section class="card p-7" aria-labelledby="email-heading">
+        <h2 id="email-heading" class="flex items-center gap-2 font-display text-lg font-semibold">
+          <Mail size={20} aria-hidden="true" class="text-accent" />
+          {copy.email}
+        </h2>
+        {site.email ? (
+          <>
+            <p class="mt-3 font-mono text-sm break-all text-fg">{site.email}</p>
+            <a href={`mailto:${site.email}`} class="btn btn-secondary mt-5">
+              {copy.write}
+            </a>
+          </>
+        ) : (
+          <p class="mt-4">
+            <MissingConfig label={t('config.missing')} hint={copy.missingEmail} />
+          </p>
+        )}
+      </section>
       <section class="card p-7" aria-labelledby="privacy-heading">
         <h2 id="privacy-heading" class="flex items-center gap-2 font-display text-lg font-semibold">
           <ShieldCheck size={20} aria-hidden="true" class="text-accent" />
@@ -141,3 +332,8 @@ const copy =
     </div>
   </div>
 </BaseLayout>
+
+<script>
+  import { initContactForm } from '~/scripts/contact-form';
+  initContactForm();
+</script>

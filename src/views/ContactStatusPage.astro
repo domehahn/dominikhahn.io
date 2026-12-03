@@ -1,0 +1,71 @@
+---
+import { ArrowLeft, CircleCheck, CircleAlert } from '@lucide/astro';
+import BaseLayout from '~/layouts/BaseLayout.astro';
+import { site, type Locale } from '~/config/site';
+import { localizePath, otherLocale } from '~/i18n/routing';
+
+/** Target of the Worker's Post/Redirect/Get answer when the form is submitted without JavaScript. */
+export interface Props {
+  lang: Locale;
+  status: 'sent' | 'failed';
+}
+const { lang, status } = Astro.props;
+const path = (l: Locale) => localizePath(`/contact/${status}`, l);
+const copy = {
+  de: {
+    sent: {
+      title: 'Nachricht gesendet',
+      text: 'Vielen Dank! Ihre Nachricht ist angekommen. Ich melde mich so bald wie möglich persönlich bei Ihnen.',
+    },
+    failed: {
+      title: 'Nachricht nicht gesendet',
+      text: 'Ihre Nachricht konnte nicht gesendet werden. Bitte prüfen Sie Ihre Angaben (Name, gültige E-Mail-Adresse, Nachricht mit mindestens 20 Zeichen) und versuchen Sie es in einer Minute erneut, oder schreiben Sie mir direkt per E-Mail.',
+    },
+    back: 'Zurück zum Kontakt',
+    mail: 'E-Mail schreiben',
+  },
+  en: {
+    sent: {
+      title: 'Message sent',
+      text: 'Thank you! Your message has arrived. I will get back to you personally as soon as possible.',
+    },
+    failed: {
+      title: 'Message not sent',
+      text: 'Your message could not be sent. Please check your details (name, valid e-mail address, a message of at least 20 characters) and try again in a minute, or write to me directly by e-mail.',
+    },
+    back: 'Back to contact',
+    mail: 'Write an e-mail',
+  },
+}[lang];
+const page = copy[status];
+const Icon = status === 'sent' ? CircleCheck : CircleAlert;
+---
+
+<BaseLayout
+  lang={lang}
+  title={page.title}
+  description={page.text}
+  noindex
+  searchable={false}
+  path={path(lang)}
+  alternates={{ [otherLocale(lang)]: path(otherLocale(lang)) }}
+>
+  <section class="container-page py-20 sm:py-28">
+    <div class="max-w-2xl">
+      <Icon size={40} aria-hidden="true" class={status === 'sent' ? 'text-success' : 'text-danger'} />
+      <h1 class="mt-6 font-display text-4xl font-semibold sm:text-5xl">{page.title}</h1>
+      <p class="mt-5 text-lg text-fg-muted">{page.text}</p>
+      <div class="mt-10 flex flex-wrap gap-3">
+        <a href={localizePath('/contact', lang)} class="btn btn-primary">
+          <ArrowLeft size={18} aria-hidden="true" />
+          {copy.back}
+        </a>
+        {status === 'failed' && site.email && (
+          <a href={`mailto:${site.email}`} class="btn btn-secondary">
+            {copy.mail}
+          </a>
+        )}
+      </div>
+    </div>
+  </section>
+</BaseLayout>
