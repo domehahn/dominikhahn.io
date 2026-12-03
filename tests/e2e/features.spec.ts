@@ -4,24 +4,34 @@ test.describe('projects', () => {
   test('filters projects and syncs the URL', async ({ page }) => {
     await page.goto('/projects');
     const form = page.locator('[data-project-filters]');
-    await expect(form).toBeVisible();
     const items = page.locator('[data-project-item]');
     const total = await items.count();
-    expect(total).toBeGreaterThan(1);
-    await form.locator('select[name="category"]').selectOption('product');
-    await expect(page).toHaveURL(/category=product/);
-    await expect(page.locator('[data-project-item]:visible')).toHaveCount(1);
-    await expect(page.locator('[data-filter-status]')).toContainText(`1 / ${total}`);
+    expect(total).toBeGreaterThan(0);
+    if (total < 2) {
+      // Filters are only rendered when there is more than one published project.
+      await expect(form).toHaveCount(0);
+      return;
+    }
+    await expect(form).toBeVisible();
+    // Derived from the rendered cards so the test does not depend on how many projects are published.
+    const category = await page.locator('[data-project]').first().getAttribute('data-category');
+    expect(category).toBeTruthy();
+    const inCategory = await page.locator(`[data-project][data-category="${category}"]`).count();
+    await form.locator('select[name="category"]').selectOption(category!);
+    await expect(page).toHaveURL(new RegExp(`category=${category}`));
+    await expect(page.locator('[data-project-item]:visible')).toHaveCount(inCategory);
+    await expect(page.locator('[data-filter-status]')).toContainText(`${inCategory} / ${total}`);
     await form.getByRole('button', { name: 'Filter zurücksetzen' }).click();
     await expect(page.locator('[data-project-item]:visible')).toHaveCount(total);
+    const withAstro = await page.locator('[data-project][data-tech~="astro"]').count();
     await form.locator('select[name="tech"]').selectOption('astro');
-    await expect(page.locator('[data-project-item]:visible')).toHaveCount(1);
+    await expect(page.locator('[data-project-item]:visible')).toHaveCount(withAstro);
   });
 
   test('project detail page shows status and external link', async ({ page, consoleErrors }) => {
-    await page.goto('/projects/squora');
-    await expect(page.locator('h1')).toHaveText('SQUORA');
-    await expect(page.locator('a[href="https://squora.de/"]').first()).toHaveAttribute('rel', /noopener/);
+    await page.goto('/projects/dominikhahn-io');
+    await expect(page.locator('h1')).toHaveText('dominikhahn.io');
+    await expect(page.locator('a[href="https://github.com/domehahn/dominikhahn.io"]').first()).toHaveAttribute('rel', /noopener/);
     expect(consoleErrors).toEqual([]);
   });
 });

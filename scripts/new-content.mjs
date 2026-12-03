@@ -3,7 +3,7 @@
 //
 //   pnpm new post    --lang de --title "Titel" [--template tutorial] [--category devsecops] [--series "Name" --order 1]
 //   pnpm new project --lang de --title "Name"  [--category open-source]
-//   pnpm new update  --lang de --project squora --title "Update-Titel"     (project development update)
+//   pnpm new update  --lang de --project dominikhahn-io --title "Update-Titel"     (project development update)
 //   pnpm new series  --lang de --series "Serienname" --titles "Teil 1|Teil 2|Teil 3" [--category agentic-ai]
 //
 // Templates live in content-templates/. See docs/content-authoring.md.
