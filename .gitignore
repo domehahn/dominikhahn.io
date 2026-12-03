@@ -1,0 +1,28 @@
+# build output
+dist/
+.astro/
+.wrangler/
+
+# dependencies
+node_modules/
+
+# test output
+playwright-report/
+test-results/
+coverage/
+
+# generated
+sbom*.json
+
+# environment
+.env
+.env.*
+!.env.example
+.dev.vars*
+
+# OS / editor
+.DS_Store
+.vscode/*
+!.vscode/extensions.json
+.idea/
+*.tmp.mjs

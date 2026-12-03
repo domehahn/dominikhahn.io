@@ -1,0 +1,8 @@
+# Supply-chain hardening: only these packages may run install scripts.
+onlyBuiltDependencies:
+  - esbuild
+  - workerd
+# Security overrides for transitive dependencies (remove once upstream ships the fix).
+overrides:
+  # GHSA-37g9-w4hg-h9qr via wrangler > miniflare > ws (dev-only)
+  ws@>=8.0.0 <8.23.0: ^8.23.0

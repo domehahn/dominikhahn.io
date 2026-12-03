@@ -1,0 +1,18 @@
+---
+import type { GetStaticPaths } from 'astro';
+import BlogListPage from '~/views/BlogListPage.astro';
+import { getPosts, tagIndex, type Post } from '~/lib/content';
+
+export const getStaticPaths = (async () => {
+  const index = tagIndex(await getPosts('de'));
+  return [...index.entries()].map(([tag, info]) => ({ params: { tag }, props: { posts: info.posts } }));
+}) satisfies GetStaticPaths;
+
+interface Props {
+  posts: Post[];
+}
+const { posts } = Astro.props;
+const { tag } = Astro.params;
+---
+
+<BlogListPage lang="de" mode="tag" value={tag} posts={posts} />

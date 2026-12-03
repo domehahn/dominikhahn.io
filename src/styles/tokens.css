@@ -1,0 +1,60 @@
+/*
+ * Semantic design tokens. Components reference these variables (directly or through the
+ * Tailwind color utilities defined in global.css) — never raw hex values.
+ * Contrast ratios (WCAG 2.x) are documented in docs/branding.md and checked in tests/unit/contrast.test.ts.
+ */
+:root {
+  /* Light theme */
+  --bg: #ffffff;
+  --bg-subtle: #f5f8fc;
+  --surface: #ffffff;
+  --surface-raised: #f5f8fc;
+  --fg: #0b1420;
+  --fg-muted: #475569;
+  --fg-subtle: #5b6b7b;
+  --line: #dce5ee;
+  --line-strong: #b4c3d2;
+  /* Accessible darker brand cyan / blue derived from the light logo variants */
+  --accent: #00748a;
+  --accent-hover: #005f71;
+  --accent-2: #0063d1;
+  --accent-soft: rgb(0 116 138 / 0.12);
+  --on-accent: #ffffff;
+  --focus: #0063d1;
+  --grid: rgb(11 20 32 / 0.05);
+  --glow: rgb(0 116 138 / 0.08);
+  --warning: #8a5300;
+  --warning-soft: #fff4e0;
+  --success: #0f7a3d;
+  --danger: #b42318;
+  --code-bg: #f5f8fc;
+  --diagram-stroke: #b4c3d2;
+  --diagram-node: #ffffff;
+}
+
+[data-theme='dark'] {
+  --bg: #05090f;
+  --bg-subtle: #0b1420;
+  --surface: #0b1420;
+  --surface-raised: #101c29;
+  --fg: #f8fafc;
+  --fg-muted: #a6b5c5;
+  --fg-subtle: #7a8a9a;
+  --line: #243443;
+  --line-strong: #345064;
+  --accent: #00d9f5;
+  --accent-hover: #5ce8fa;
+  --accent-2: #0095ff;
+  --accent-soft: rgb(0 217 245 / 0.14);
+  --on-accent: #05090f;
+  --focus: #00d9f5;
+  --grid: rgb(166 181 197 / 0.06);
+  --glow: rgb(0 217 245 / 0.07);
+  --warning: #ffb547;
+  --warning-soft: rgb(255 181 71 / 0.1);
+  --success: #4ade80;
+  --danger: #f87171;
+  --code-bg: #0b1420;
+  --diagram-stroke: #345064;
+  --diagram-node: #101c29;
+}

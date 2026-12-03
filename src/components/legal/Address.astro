@@ -1,0 +1,21 @@
+---
+import MissingConfig from '~/components/ui/MissingConfig.astro';
+import type { PostalAddress } from '~/config/legal';
+export interface Props {
+  address: PostalAddress | null;
+  label?: string;
+}
+const { address, label = 'Anschrift fehlt' } = Astro.props;
+---
+
+{address ? (
+  <>
+    {address.street}
+    <br />
+    {address.postalCode} {address.city}
+    <br />
+    {address.country}
+  </>
+) : (
+  <MissingConfig label={label} />
+)}

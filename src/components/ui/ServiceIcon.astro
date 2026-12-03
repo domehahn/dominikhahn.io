@@ -1,0 +1,14 @@
+---
+import { Bot, CodeXml, ShieldCheck, Globe } from '@lucide/astro';
+import type { ServiceArea } from '~/config/services';
+export interface Props {
+  icon: ServiceArea['icon'];
+  size?: number;
+}
+const { icon, size = 22 } = Astro.props;
+const Icon = { bot: Bot, code: CodeXml, shield: ShieldCheck, globe: Globe }[icon];
+---
+
+<span class="inline-flex size-11 items-center justify-center rounded-lg border border-line bg-bg-subtle text-accent" aria-hidden="true">
+  <Icon size={size} />
+</span>

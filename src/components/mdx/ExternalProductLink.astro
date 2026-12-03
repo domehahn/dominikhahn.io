@@ -1,0 +1,31 @@
+---
+import { ExternalLink } from '@lucide/astro';
+import type { Locale } from '~/config/site';
+export interface Props {
+  href: string;
+  name: string;
+  lang: Locale;
+  description?: string;
+}
+const { href, name, lang, description } = Astro.props;
+const host = new URL(href).hostname;
+---
+
+<a
+  href={href}
+  target="_blank"
+  rel="noopener noreferrer"
+  class="not-prose card card-interactive flex items-center justify-between gap-4 p-5 no-underline!"
+>
+  <span>
+    <span class="block font-mono text-xs tracking-wider text-fg-subtle uppercase">
+      {lang === 'de' ? 'Produktwebsite' : 'Product website'}
+    </span>
+    <span class="mt-1 block font-display text-lg font-semibold text-fg">
+      {name} · {host}
+    </span>
+    {description && <span class="mt-1 block text-sm text-fg-muted">{description}</span>}
+  </span>
+  <ExternalLink size={20} aria-hidden="true" class="shrink-0 text-accent" />
+  <span class="sr-only">{lang === 'de' ? '(öffnet externe Website)' : '(opens external website)'}</span>
+</a>

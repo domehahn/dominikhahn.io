@@ -1,0 +1,39 @@
+---
+import Head from '~/components/seo/Head.astro';
+import Header from '~/components/layout/Header.astro';
+import Footer from '~/components/layout/Footer.astro';
+import SearchDialog from '~/components/layout/SearchDialog.astro';
+import { useTranslations } from '~/i18n/ui';
+import { otherLocale } from '~/i18n/routing';
+import type { Locale } from '~/config/site';
+import type { Props as HeadProps } from '~/components/seo/Head.astro';
+
+export type Props = HeadProps & {
+  lang: Locale;
+  /** Excludes the page from the static search index (e.g. listings, legal pages). */
+  searchable?: boolean;
+};
+
+const { searchable = true, ...head } = Astro.props;
+const { lang, alternates = {} } = head;
+const t = useTranslations(lang);
+const switchHref = alternates[otherLocale(lang)];
+---
+
+<!doctype html>
+<html lang={lang} dir="ltr">
+  <head>
+    <Head {...head} />
+  </head>
+  <body class="min-h-dvh bg-bg text-fg">
+    <a href="#main" class="sr-only-focusable fixed top-3 left-3 z-[60] rounded-md bg-accent px-4 py-2 font-semibold text-on-accent">
+      {t('nav.skip')}
+    </a>
+    <Header lang={lang} switchHref={switchHref} />
+    <main id="main" tabindex="-1" class="outline-none" data-pagefind-body={searchable ? '' : undefined}>
+      <slot />
+    </main>
+    <Footer lang={lang} />
+    <SearchDialog lang={lang} />
+  </body>
+</html>

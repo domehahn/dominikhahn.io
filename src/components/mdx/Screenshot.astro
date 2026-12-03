@@ -1,0 +1,26 @@
+---
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+export interface Props {
+  src: ImageMetadata;
+  alt: string;
+  caption?: string;
+  /** Show a minimal browser frame around the screenshot. */
+  frame?: boolean;
+}
+const { src, alt, caption, frame = true } = Astro.props;
+---
+
+<figure class="not-prose">
+  <div class:list={['overflow-hidden rounded-xl border border-line', frame && 'bg-bg-subtle']}>
+    {frame && (
+      <div class="flex gap-1.5 border-b border-line px-3 py-2" aria-hidden="true">
+        <span class="size-2.5 rounded-full bg-line-strong" />
+        <span class="size-2.5 rounded-full bg-line-strong" />
+        <span class="size-2.5 rounded-full bg-line-strong" />
+      </div>
+    )}
+    <Image src={src} alt={alt} widths={[640, 960, 1280]} sizes="(min-width: 768px) 720px, 100vw" loading="lazy" class="block w-full" />
+  </div>
+  {caption && <figcaption class="mt-2 text-sm text-fg-muted">{caption}</figcaption>}
+</figure>

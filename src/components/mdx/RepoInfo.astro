@@ -1,0 +1,29 @@
+---
+/**
+ * Static repository card. Data is passed explicitly (no API calls at build or run time),
+ * so private repositories can never leak and builds stay deterministic.
+ */
+import { GitBranch, ExternalLink } from '@lucide/astro';
+export interface Props {
+  url: string;
+  name: string;
+  description?: string;
+  license?: string;
+  language?: string;
+}
+const { url, name, description, license, language } = Astro.props;
+---
+
+<a href={url} target="_blank" rel="noopener noreferrer" class="not-prose card card-interactive flex gap-4 p-5 no-underline!">
+  <GitBranch size={22} aria-hidden="true" class="mt-0.5 shrink-0 text-accent" />
+  <span class="min-w-0 flex-1">
+    <span class="block truncate font-mono text-sm font-semibold text-fg">{name}</span>
+    {description && <span class="mt-1 block text-sm text-fg-muted">{description}</span>}
+    <span class="mt-3 flex flex-wrap gap-2">
+      {language && <span class="chip">{language}</span>}
+      {license && <span class="chip">{license}</span>}
+    </span>
+  </span>
+  <ExternalLink size={18} aria-hidden="true" class="shrink-0 text-fg-subtle" />
+  <span class="sr-only">(external)</span>
+</a>

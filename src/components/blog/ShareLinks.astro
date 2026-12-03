@@ -1,0 +1,64 @@
+---
+/**
+ * Plain share links — no third-party scripts, no tracking pixels. Each link only opens the
+ * target service when the reader actively clicks it.
+ */
+import { Link, Mail } from '@lucide/astro';
+import { useTranslations } from '~/i18n/ui';
+import type { Locale } from '~/config/site';
+
+export interface Props {
+  url: string;
+  title: string;
+  lang: Locale;
+}
+const { url, title, lang } = Astro.props;
+const t = useTranslations(lang);
+const u = encodeURIComponent(url);
+const tt = encodeURIComponent(title);
+const targets = [
+  { label: 'LinkedIn', href: `https://www.linkedin.com/sharing/share-offsite/?url=${u}` },
+  { label: 'X', href: `https://x.com/intent/post?url=${u}&text=${tt}` },
+  { label: 'Bluesky', href: `https://bsky.app/intent/compose?text=${encodeURIComponent(`${title} ${url}`)}` },
+];
+---
+
+<div class="flex flex-wrap items-center gap-2" aria-label={t('blog.share')} role="group">
+  <span class="mr-1 text-sm font-semibold text-fg">{t('blog.share')}:</span>
+  {targets.map((s) => (
+    <a href={s.href} class="chip" target="_blank" rel="noopener noreferrer nofollow">
+      {s.label}
+      <span class="sr-only">{t('common.externalLink')}</span>
+    </a>
+  ))}
+  <a href={`mailto:?subject=${tt}&body=${u}`} class="chip">
+    <Mail size={12} aria-hidden="true" />
+    E-Mail
+  </a>
+  <button
+    type="button"
+    class="chip cursor-pointer hover:border-accent hover:text-accent"
+    data-copy-link={url}
+    data-copied-label={t('blog.copied')}
+    hidden
+  >
+    <Link size={12} aria-hidden="true" />
+    <span>{t('blog.copyLink')}</span>
+  </button>
+</div>
+
+<script>
+  for (const btn of document.querySelectorAll<HTMLButtonElement>('[data-copy-link]')) {
+    if (!navigator.clipboard) continue;
+    btn.hidden = false;
+    btn.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(btn.dataset['copyLink'] ?? location.href);
+        const span = btn.querySelector('span');
+        if (span) span.textContent = btn.dataset['copiedLabel'] ?? '';
+      } catch {
+        /* ignore */
+      }
+    });
+  }
+</script>

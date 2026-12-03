@@ -1,0 +1,24 @@
+---
+export interface Props {
+  version: string;
+  date: string;
+  changes: { type: 'added' | 'changed' | 'fixed' | 'security' | 'removed'; text: string }[];
+}
+const { version, date, changes } = Astro.props;
+const labels = { added: 'Added', changed: 'Changed', fixed: 'Fixed', security: 'Security', removed: 'Removed' } as const;
+---
+
+<section class="not-prose card p-5" aria-label={`Release ${version}`}>
+  <div class="flex flex-wrap items-baseline justify-between gap-2">
+    <p class="font-display text-lg font-semibold text-fg">v{version}</p>
+    <p class="font-mono text-xs text-fg-subtle">{date}</p>
+  </div>
+  <ul class="mt-4 grid gap-2 text-sm">
+    {changes.map((c) => (
+      <li class="flex gap-3">
+        <span class="chip w-20 justify-center">{labels[c.type]}</span>
+        <span class="text-fg-muted">{c.text}</span>
+      </li>
+    ))}
+  </ul>
+</section>

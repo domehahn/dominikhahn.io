@@ -1,0 +1,97 @@
+---
+import { Image } from 'astro:assets';
+import { ArrowRight, ExternalLink } from '@lucide/astro';
+import { projectCategories, slugify } from '~/config/taxonomy';
+import { projectUrl, type Project } from '~/lib/content';
+import { useTranslations } from '~/i18n/ui';
+import StatusBadge from '~/components/ui/StatusBadge.astro';
+import DraftBadge from '~/components/ui/DraftBadge.astro';
+import ProjectMark from './ProjectMark.astro';
+
+export interface Props {
+  project: Project;
+  headingLevel?: 2 | 3;
+}
+const { project, headingLevel = 3 } = Astro.props;
+const { data } = project;
+const lang = data.language;
+const t = useTranslations(lang);
+const Heading = headingLevel === 2 ? 'h2' : 'h3';
+---
+
+<article
+  class="card card-interactive group relative flex h-full flex-col overflow-hidden"
+  data-project
+  data-category={data.category}
+  data-status={data.status}
+  data-tech={data.technologies.map(slugify).join(' ')}
+>
+  {data.coverImage && (
+    <Image
+      src={data.coverImage}
+      alt={data.coverImageAlt ?? ''}
+      widths={[400, 800]}
+      sizes="(min-width: 1024px) 380px, (min-width: 640px) 50vw, 100vw"
+      class="aspect-[16/9] w-full border-b border-line object-cover"
+      loading="lazy"
+    />
+  )}
+  <div class="flex flex-1 flex-col p-6">
+    <div class="flex items-start justify-between gap-4">
+      {data.logo ? (
+        <Image src={data.logo} alt={data.logoAlt ?? ''} height={48} class="h-12 w-auto" loading="lazy" />
+      ) : (
+        <ProjectMark title={data.title} />
+      )}
+      <div class="flex flex-wrap justify-end gap-2">
+        <StatusBadge status={data.status} lang={lang} />
+        {data.draft && <DraftBadge lang={lang} />}
+      </div>
+    </div>
+    <p class="mt-5 font-mono text-xs tracking-wider text-fg-subtle uppercase">{projectCategories[data.category][lang]}</p>
+    <Heading class="mt-1.5 font-display text-xl font-semibold text-fg">
+      <a href={projectUrl(project)} class="after:absolute after:inset-0 after:content-[''] group-hover:text-accent">
+        {data.title}
+      </a>
+    </Heading>
+    {data.subtitle && <p class="mt-1 text-sm font-medium text-fg-muted">{data.subtitle}</p>}
+    <p class="mt-3 text-[0.9375rem] leading-relaxed text-fg-muted">{data.description}</p>
+    {data.technologies.length > 0 && (
+      <ul class="mt-5 flex flex-wrap gap-2" aria-label={t('common.technologies')}>
+        {data.technologies.slice(0, 6).map((tech) => (
+          <li class="chip">{tech}</li>
+        ))}
+      </ul>
+    )}
+    <div class="mt-auto flex flex-wrap items-center gap-x-5 gap-y-2 pt-6 text-sm font-semibold">
+      <span class="inline-flex items-center gap-1.5 text-accent" aria-hidden="true">
+        {t('cta.details')}
+        <ArrowRight size={16} class="transition-transform group-hover:translate-x-0.5" />
+      </span>
+      {data.websiteUrl && (
+        <a
+          href={data.websiteUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="relative z-10 inline-flex items-center gap-1.5 text-fg-muted hover:text-accent"
+        >
+          {t('common.website')}
+          <ExternalLink size={14} aria-hidden="true" />
+          <span class="sr-only">{t('common.externalLink')}</span>
+        </a>
+      )}
+      {data.repositoryUrl && (
+        <a
+          href={data.repositoryUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="relative z-10 inline-flex items-center gap-1.5 text-fg-muted hover:text-accent"
+        >
+          {t('common.repository')}
+          <ExternalLink size={14} aria-hidden="true" />
+          <span class="sr-only">{t('common.externalLink')}</span>
+        </a>
+      )}
+    </div>
+  </div>
+</article>

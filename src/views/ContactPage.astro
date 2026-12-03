@@ -1,0 +1,143 @@
+---
+import { Mail, Clock, ShieldCheck, ArrowRight } from '@lucide/astro';
+import BaseLayout from '~/layouts/BaseLayout.astro';
+import PageHeader from '~/components/ui/PageHeader.astro';
+import MissingConfig from '~/components/ui/MissingConfig.astro';
+import { configuredSocial, site, type Locale } from '~/config/site';
+import { localizePath, otherLocale } from '~/i18n/routing';
+import { useTranslations } from '~/i18n/ui';
+import { breadcrumbSchema } from '~/lib/seo';
+
+export interface Props {
+  lang: Locale;
+}
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+const crumbs = [
+  { name: t('nav.home'), href: localizePath('/', lang) },
+  { name: t('nav.contact'), href: localizePath('/contact', lang) },
+];
+const origin = (Astro.site ?? new URL('https://dominikhahn.io')).origin;
+const copy =
+  lang === 'de'
+    ? {
+        desc: 'Kontakt zu Dominik Hahn · DH Agentic Consulting — per E-Mail, unkompliziert und ohne Kontaktformular-Tracking.',
+        intro:
+          'Am einfachsten erreichen Sie mich per E-Mail. Beschreiben Sie kurz Ihr Vorhaben, den zeitlichen Rahmen und was Sie sich von einer Zusammenarbeit erwarten.',
+        email: 'E-Mail',
+        write: 'E-Mail schreiben',
+        missingEmail: 'Kontakt-E-Mail nicht konfiguriert (src/config/site.ts)',
+        tipsTitle: 'Hilfreiche Angaben',
+        tips: [
+          'Worum geht es — Beratung, Umsetzung oder eine Einschätzung?',
+          'Welche Systeme oder Technologien sind bereits im Einsatz?',
+          'Gibt es einen gewünschten Zeitrahmen?',
+        ],
+        privacyTitle: 'Datenschutz',
+        privacy:
+          'Ihre Nachricht wird ausschließlich zur Bearbeitung Ihrer Anfrage verwendet. Diese Website setzt keine Tracking-Cookies und keine Analyse-Werkzeuge ein.',
+        privacyLink: 'Datenschutzerklärung',
+        profiles: 'Profile',
+        response: 'Ich antworte in der Regel persönlich und so zeitnah wie möglich.',
+      }
+    : {
+        desc: 'Contact Dominik Hahn · DH Agentic Consulting — via e-mail, straightforward and without contact form tracking.',
+        intro:
+          'The easiest way to reach me is by e-mail. Briefly describe your project, the time frame and what you expect from working together.',
+        email: 'E-mail',
+        write: 'Write an e-mail',
+        missingEmail: 'Contact e-mail not configured (src/config/site.ts)',
+        tipsTitle: 'Helpful details',
+        tips: [
+          'What is it about — consulting, delivery or an assessment?',
+          'Which systems or technologies are already in use?',
+          'Is there a desired time frame?',
+        ],
+        privacyTitle: 'Privacy',
+        privacy: 'Your message is used solely to handle your request. This website uses no tracking cookies and no analytics tools.',
+        privacyLink: 'Privacy policy (German)',
+        profiles: 'Profiles',
+        response: 'I usually reply personally and as soon as possible.',
+      };
+---
+
+<BaseLayout
+  lang={lang}
+  title={t('contact.title')}
+  description={copy.desc}
+  alternates={{ [otherLocale(lang)]: localizePath('/contact', otherLocale(lang)) }}
+  structuredData={[{ '@type': 'ContactPage', name: t('contact.title'), inLanguage: lang }, breadcrumbSchema(crumbs, origin)]}
+>
+  <PageHeader lang={lang} eyebrow={site.business} title={t('contact.title')} description={copy.intro} crumbs={crumbs} />
+
+  <div class="container-page grid gap-8 py-14 lg:grid-cols-[1.3fr_1fr] lg:py-16">
+    <section class="card p-7 sm:p-9" aria-labelledby="email-heading">
+      <span
+        class="inline-flex size-11 items-center justify-center rounded-lg border border-line bg-bg-subtle text-accent"
+        aria-hidden="true"
+      >
+        <Mail size={22} />
+      </span>
+      <h2 id="email-heading" class="mt-6 font-display text-2xl font-semibold">
+        {copy.email}
+      </h2>
+      {site.email ? (
+        <>
+          <p class="mt-3 font-mono text-lg break-all text-fg">{site.email}</p>
+          <a href={`mailto:${site.email}`} class="btn btn-primary mt-7">
+            {copy.write}
+            <ArrowRight size={18} aria-hidden="true" />
+          </a>
+        </>
+      ) : (
+        <p class="mt-4">
+          <MissingConfig label={t('config.missing')} hint={copy.missingEmail} />
+        </p>
+      )}
+      <p class="mt-8 flex items-start gap-2 text-sm text-fg-muted">
+        <Clock size={16} aria-hidden="true" class="mt-0.5 shrink-0" />
+        {copy.response}
+      </p>
+
+      <h3 class="mt-10 font-display text-lg font-semibold">{copy.tipsTitle}</h3>
+      <ul class="mt-4 grid gap-2.5 text-fg-muted">
+        {copy.tips.map((tip) => (
+          <li class="flex gap-2.5">
+            <span class="mt-2.5 inline-block size-1.5 shrink-0 rounded-full bg-accent" aria-hidden="true" />
+            {tip}
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <div class="grid content-start gap-8">
+      <section class="card p-7" aria-labelledby="privacy-heading">
+        <h2 id="privacy-heading" class="flex items-center gap-2 font-display text-lg font-semibold">
+          <ShieldCheck size={20} aria-hidden="true" class="text-accent" />
+          {copy.privacyTitle}
+        </h2>
+        <p class="mt-3 text-sm leading-relaxed text-fg-muted">{copy.privacy}</p>
+        <a href="/datenschutz" hreflang="de" class="link mt-4 inline-block text-sm">
+          {copy.privacyLink}
+        </a>
+      </section>
+      {configuredSocial.length > 0 && (
+        <section class="card p-7" aria-labelledby="profiles-heading">
+          <h2 id="profiles-heading" class="font-display text-lg font-semibold">
+            {copy.profiles}
+          </h2>
+          <ul class="mt-4 grid gap-2">
+            {configuredSocial.map((s) => (
+              <li>
+                <a href={s.url} rel="me noopener noreferrer" target="_blank" class="link text-sm">
+                  {s.label}
+                  <span class="sr-only">{t('common.externalLink')}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+    </div>
+  </div>
+</BaseLayout>

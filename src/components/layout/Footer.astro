@@ -1,0 +1,110 @@
+---
+import { Mail, Rss, CodeXml, BriefcaseBusiness, ExternalLink } from '@lucide/astro';
+import Logo from '~/components/ui/Logo.astro';
+import { mainNav } from './nav';
+import { useTranslations } from '~/i18n/ui';
+import { localizePath } from '~/i18n/routing';
+import { configuredSocial, site, type Locale } from '~/config/site';
+
+export interface Props {
+  lang: Locale;
+}
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+const year = new Date().getFullYear();
+// Generic icons on purpose: no third-party brand marks are bundled.
+const icons = { github: CodeXml, linkedin: BriefcaseBusiness } as const;
+---
+
+<footer class="mt-24 border-t border-line bg-bg-subtle">
+  <div class="container-page grid gap-12 py-14 md:grid-cols-[1.4fr_1fr_1fr] lg:gap-16">
+    <div class="max-w-sm">
+      <Logo variant="full" height={52} alt="Dominik Hahn · Agentic Consulting · Next Level Solutions" loading="lazy" />
+      <p class="mt-5 text-sm leading-relaxed text-fg-muted">
+        {lang === 'de'
+          ? 'Agentic AI, Software Engineering, DevSecOps und digitale Lösungen — inhabergeführt aus Deutschland.'
+          : 'Agentic AI, software engineering, DevSecOps and digital solutions — owner-operated from Germany.'}
+      </p>
+    </div>
+
+    <nav aria-label={t('nav.footer')}>
+      <h2 class="eyebrow">{lang === 'de' ? 'Navigation' : 'Navigation'}</h2>
+      <ul class="mt-4 grid gap-2 text-sm">
+        {mainNav.map((item) => (
+          <li>
+            <a href={localizePath(item.path, lang)} class="text-fg-muted hover:text-accent">
+              {t(item.key)}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+
+    <div>
+      <h2 class="eyebrow">{t('footer.contact')}</h2>
+      <ul class="mt-4 grid gap-2 text-sm">
+        {site.email ? (
+          <li>
+            <a href={`mailto:${site.email}`} class="inline-flex items-center gap-2 text-fg-muted hover:text-accent">
+              <Mail size={16} aria-hidden="true" />
+              {site.email}
+            </a>
+          </li>
+        ) : (
+          <li>
+            <a href={localizePath('/contact', lang)} class="inline-flex items-center gap-2 text-fg-muted hover:text-accent">
+              <Mail size={16} aria-hidden="true" />
+              {t('nav.contact')}
+            </a>
+          </li>
+        )}
+        {configuredSocial.map((s) => {
+          const Icon = icons[s.id as keyof typeof icons] ?? ExternalLink;
+          return (
+            <li>
+              <a
+                href={s.url}
+                rel="me noopener noreferrer"
+                target="_blank"
+                class="inline-flex items-center gap-2 text-fg-muted hover:text-accent"
+              >
+                <Icon size={16} aria-hidden="true" />
+                {s.label}
+                <span class="sr-only">{t('common.externalLink')}</span>
+              </a>
+            </li>
+          );
+        })}
+        <li>
+          <a href={lang === 'de' ? '/rss.xml' : '/en/rss.xml'} class="inline-flex items-center gap-2 text-fg-muted hover:text-accent">
+            <Rss size={16} aria-hidden="true" />
+            {t('blog.rss')}
+          </a>
+        </li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="border-t border-line">
+    <div class="container-page flex flex-col gap-4 py-6 text-sm text-fg-muted md:flex-row md:items-center md:justify-between">
+      <p>
+        © {year}
+        {site.owner} · {site.business}. <span class="font-mono text-xs tracking-[0.14em] text-accent uppercase">{site.slogan}</span>
+      </p>
+      <nav aria-label={t('nav.legal')}>
+        <ul class="flex gap-5">
+          <li>
+            <a href="/impressum" class="hover:text-accent" hreflang="de">
+              {t('legal.impressum')}
+            </a>
+          </li>
+          <li>
+            <a href="/datenschutz" class="hover:text-accent" hreflang="de">
+              {t('legal.privacy')}
+            </a>
+          </li>
+        </ul>
+      </nav>
+    </div>
+  </div>
+</footer>

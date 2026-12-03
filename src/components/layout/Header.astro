@@ -1,0 +1,149 @@
+---
+import { Menu, Moon, Search, Sun, X, Languages } from '@lucide/astro';
+import Logo from '~/components/ui/Logo.astro';
+import { mainNav, isActive } from './nav';
+import { useTranslations } from '~/i18n/ui';
+import { localizePath, otherLocale, routeFromUrl, stripLocale } from '~/i18n/routing';
+import type { Locale } from '~/config/site';
+
+export interface Props {
+  lang: Locale;
+  /** URL of this page in the other language; falls back to the other language's home page. */
+  switchHref?: string | undefined;
+}
+
+const { lang, switchHref } = Astro.props;
+const t = useTranslations(lang);
+const current = stripLocale(routeFromUrl(Astro.url));
+const other = otherLocale(lang);
+const langHref = switchHref ?? localizePath('/', other);
+---
+
+<header class="site-header sticky top-0 z-40 border-b border-line bg-bg/85 backdrop-blur-md supports-[not(backdrop-filter:blur(1px))]:bg-bg">
+  <div class="container-page flex h-16 items-center justify-between gap-4 lg:h-[4.5rem]">
+    <a
+      href={localizePath('/', lang)}
+      class="-ml-1 shrink-0 rounded-md p-1"
+      aria-label={`Dominik Hahn · DH Agentic Consulting — ${t('nav.home')}`}
+    >
+      <span class="hidden sm:block">
+        <Logo variant="horizontal" height={36} alt="" />
+      </span>
+      <span class="block sm:hidden">
+        <Logo variant="symbol" height={34} alt="" />
+      </span>
+    </a>
+
+    <nav aria-label={t('nav.main')} class="hidden lg:block">
+      <ul class="flex items-center gap-1">
+        {mainNav.map((item) => {
+          const active = isActive(current, item.path);
+          return (
+            <li>
+              <a
+                href={localizePath(item.path, lang)}
+                aria-current={active ? 'page' : undefined}
+                class:list={[
+                  'relative rounded-md px-3 py-2 text-[0.9375rem] font-medium transition-colors hover:text-accent',
+                  active
+                    ? 'text-fg after:absolute after:inset-x-3 after:-bottom-[1px] after:h-0.5 after:rounded-full after:bg-accent'
+                    : 'text-fg-muted',
+                ]}
+              >
+                {t(item.key)}
+              </a>
+            </li>
+          );
+        })}
+      </ul>
+    </nav>
+
+    <div class="flex items-center gap-1">
+      <button
+        type="button"
+        class="icon-btn"
+        data-search-open
+        aria-label={t('search.open')}
+        aria-haspopup="dialog"
+        aria-keyshortcuts="Control+K Meta+K /"
+      >
+        <Search size={20} aria-hidden="true" />
+      </button>
+      <a
+        href={langHref}
+        class="icon-btn gap-1.5 px-2.5 font-mono text-xs font-semibold uppercase"
+        hreflang={other}
+        lang={other}
+        data-lang-switch
+      >
+        <Languages size={18} aria-hidden="true" />
+        <span aria-hidden="true">{other}</span>
+        <span class="sr-only">{t('lang.switchTo')}</span>
+      </a>
+      <button
+        type="button"
+        class="icon-btn"
+        data-theme-toggle
+        aria-label={t('theme.toggle')}
+        data-label-light={t('theme.light')}
+        data-label-dark={t('theme.dark')}
+      >
+        <Sun size={20} aria-hidden="true" class="theme-icon-sun" />
+        <Moon size={20} aria-hidden="true" class="theme-icon-moon" />
+      </button>
+      <button
+        type="button"
+        class="icon-btn lg:hidden"
+        data-menu-toggle
+        aria-expanded="false"
+        aria-controls="mobile-menu"
+        aria-label={t('nav.openMenu')}
+        data-label-open={t('nav.openMenu')}
+        data-label-close={t('nav.closeMenu')}
+      >
+        <Menu size={22} aria-hidden="true" class="menu-icon-open" />
+        <X size={22} aria-hidden="true" class="menu-icon-close" />
+      </button>
+    </div>
+  </div>
+
+  <div id="mobile-menu" class="mobile-menu border-t border-line bg-bg lg:hidden" hidden>
+    <nav aria-label={t('nav.main')} class="container-page py-4">
+      <ul class="flex flex-col">
+        {mainNav.map((item) => {
+          const active = isActive(current, item.path);
+          return (
+            <li>
+              <a
+                href={localizePath(item.path, lang)}
+                aria-current={active ? 'page' : undefined}
+                class:list={[
+                  'flex min-h-12 items-center border-b border-line py-3 font-display text-lg font-medium',
+                  active ? 'text-accent' : 'text-fg',
+                ]}
+              >
+                {t(item.key)}
+              </a>
+            </li>
+          );
+        })}
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<style>
+  :global([data-theme='dark']) .theme-icon-moon,
+  :global(:root:not([data-theme='dark'])) .theme-icon-sun {
+    display: none;
+  }
+  [aria-expanded='true'] .menu-icon-open,
+  [aria-expanded='false'] .menu-icon-close {
+    display: none;
+  }
+</style>
+
+<script>
+  import { initHeader } from '~/scripts/header';
+  initHeader();
+</script>

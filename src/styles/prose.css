@@ -1,0 +1,222 @@
+/* Long-form article typography. Applied via the `.prose` class on rendered Markdown/MDX. */
+.prose {
+  color: var(--fg);
+  font-size: 1.0625rem;
+  line-height: 1.75;
+  max-width: 72ch;
+  overflow-wrap: break-word;
+}
+.prose > * + * {
+  margin-top: 1.25em;
+}
+.prose h2 {
+  font-weight: 600;
+  font-size: 1.625rem;
+  margin-top: 2.4em;
+  padding-top: 0.25em;
+}
+.prose h3 {
+  font-weight: 600;
+  font-size: 1.3125rem;
+  margin-top: 2em;
+}
+.prose h4 {
+  font-weight: 600;
+  font-size: 1.0625rem;
+  margin-top: 1.75em;
+}
+.prose h2 + *,
+.prose h3 + *,
+.prose h4 + * {
+  margin-top: 0.75em;
+}
+.prose :is(h2, h3, h4) a.heading-anchor {
+  margin-left: 0.35em;
+  color: var(--fg-subtle);
+  text-decoration: none;
+  opacity: 0;
+  transition: opacity 120ms ease;
+}
+.prose :is(h2, h3, h4):hover a.heading-anchor,
+.prose a.heading-anchor:focus-visible {
+  opacity: 1;
+}
+.prose a:not(.heading-anchor) {
+  color: var(--accent);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+}
+.prose a:not(.heading-anchor):hover {
+  text-decoration-thickness: 2px;
+}
+.prose strong {
+  font-weight: 650;
+}
+.prose ul,
+.prose ol {
+  padding-left: 1.4em;
+}
+.prose ul {
+  list-style: disc;
+}
+.prose ol {
+  list-style: decimal;
+}
+.prose li + li {
+  margin-top: 0.4em;
+}
+.prose li::marker {
+  color: var(--accent);
+}
+.prose blockquote {
+  border-left: 3px solid var(--accent);
+  padding: 0.25em 0 0.25em 1.25em;
+  color: var(--fg-muted);
+}
+.prose hr {
+  border: 0;
+  border-top: 1px solid var(--line);
+  margin-block: 2.5em;
+}
+.prose :not(pre) > code {
+  font-family: var(--font-mono);
+  font-size: 0.875em;
+  padding: 0.125em 0.375em;
+  border-radius: 0.3rem;
+  background: var(--bg-subtle);
+  border: 1px solid var(--line);
+}
+.prose img {
+  border-radius: 0.75rem;
+  border: 1px solid var(--line);
+}
+.prose figure figcaption {
+  margin-top: 0.6em;
+  font-size: 0.875rem;
+  color: var(--fg-muted);
+}
+
+/* Tables: horizontally scrollable wrapper keeps the page from overflowing on mobile. */
+.prose .table-wrapper {
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: 0.75rem;
+}
+.prose table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+.prose th,
+.prose td {
+  padding: 0.625em 0.875em;
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid var(--line);
+}
+.prose thead th {
+  background: var(--bg-subtle);
+  font-weight: 600;
+}
+.prose tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+/* Code blocks (Shiki dual themes, defaultColor: false). */
+.prose pre,
+pre.astro-code {
+  position: relative;
+  font-family: var(--font-mono);
+  font-size: 0.875rem;
+  line-height: 1.65;
+  padding: 1.1rem 1.25rem;
+  border-radius: 0.75rem;
+  border: 1px solid var(--line);
+  background-color: var(--code-bg) !important;
+  overflow-x: auto;
+  tab-size: 2;
+  -webkit-overflow-scrolling: touch;
+}
+.prose pre code {
+  font-family: inherit;
+}
+.astro-code,
+.astro-code span {
+  color: var(--shiki-light);
+}
+[data-theme='dark'] .astro-code,
+[data-theme='dark'] .astro-code span {
+  color: var(--shiki-dark);
+}
+.code-block {
+  position: relative;
+}
+.code-block .code-lang {
+  position: absolute;
+  top: 0.5rem;
+  right: 3.25rem;
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--fg-subtle);
+  pointer-events: none;
+}
+.code-block .copy-code {
+  position: absolute;
+  top: 0.4rem;
+  right: 0.4rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 0.5rem;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--fg-muted);
+  cursor: pointer;
+}
+.code-block .copy-code:hover {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+.code-block .copy-code[data-copied='true'] {
+  color: var(--success);
+  border-color: var(--success);
+}
+.prose pre.astro-code {
+  padding-top: 2.6rem;
+}
+
+/* Mermaid */
+.prose pre.mermaid,
+.mermaid-figure pre.mermaid {
+  background: var(--surface) !important;
+  text-align: center;
+  font-family: var(--font-sans);
+}
+pre.mermaid[data-rendered='true'] svg {
+  max-width: 100%;
+  height: auto;
+}
+.prose td code,
+.prose th code {
+  white-space: nowrap;
+}
+@media (max-width: 47.99rem) {
+  /* Keep wide diagrams legible on phones: the figure scrolls horizontally instead of shrinking text. */
+  .mermaid-figure pre.mermaid[data-rendered='true'] svg {
+    min-width: 40rem;
+  }
+}
+/* Components marked .not-prose opt out of article list styling. */
+.prose :is(ul, ol).not-prose,
+.prose .not-prose :is(ul, ol) {
+  list-style: none;
+  padding-left: 0;
+}
+.prose .not-prose li + li {
+  margin-top: 0;
+}

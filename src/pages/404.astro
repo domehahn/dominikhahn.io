@@ -1,0 +1,39 @@
+---
+import { ArrowLeft } from '@lucide/astro';
+import BaseLayout from '~/layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  lang="de"
+  title="404 — Seite nicht gefunden"
+  description="Die angeforderte Seite existiert nicht oder wurde verschoben."
+  noindex
+  searchable={false}
+  path="/404"
+>
+  <section class="container-page relative py-24 sm:py-32">
+    <div
+      class="tech-grid pointer-events-none absolute inset-0 [mask-image:radial-gradient(ellipse_at_center,black,transparent_70%)]"
+      aria-hidden="true"
+    ></div>
+    <div class="relative max-w-2xl">
+      <p class="font-mono text-sm text-accent">HTTP 404</p>
+      <h1 class="mt-4 font-display text-5xl font-semibold sm:text-6xl">Seite nicht gefunden</h1>
+      <p class="mt-5 text-lg text-fg-muted">Die angeforderte Seite existiert nicht oder wurde verschoben.</p>
+      <p class="mt-2 text-fg-muted" lang="en">
+        Page not found — the requested page does not exist or has moved.
+      </p>
+      <div class="mt-10 flex flex-wrap gap-3">
+        <a href="/" class="btn btn-primary">
+          <ArrowLeft size={18} aria-hidden="true" /> Zur Startseite
+        </a>
+        <a href="/en" class="btn btn-secondary" hreflang="en" lang="en">
+          English home page
+        </a>
+        <button type="button" class="btn btn-secondary" data-search-open>
+          Suche öffnen
+        </button>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

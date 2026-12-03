@@ -1,0 +1,57 @@
+---
+import { Info, Lightbulb, TriangleExclamationPoint, ShieldExclamationPoint } from '@lucide/astro';
+export interface Props {
+  type?: 'info' | 'tip' | 'warning' | 'security';
+  title?: string;
+}
+const { type = 'info', title } = Astro.props;
+const Icon = { info: Info, tip: Lightbulb, warning: TriangleExclamationPoint, security: ShieldExclamationPoint }[type];
+---
+
+<aside class:list={['callout not-prose', `callout-${type}`]} role="note" aria-label={title}>
+  <Icon size={20} aria-hidden="true" class="callout-icon" />
+  <div class="min-w-0">
+    {title && <p class="callout-title">{title}</p>}
+    <div class="callout-body">
+      <slot />
+    </div>
+  </div>
+</aside>
+
+<style>
+  .callout {
+    display: flex;
+    gap: 0.875rem;
+    padding: 1rem 1.125rem;
+    border: 1px solid var(--line);
+    border-left: 3px solid var(--accent);
+    border-radius: 0.75rem;
+    background: var(--bg-subtle);
+    font-size: 0.975rem;
+    line-height: 1.65;
+  }
+  .callout-icon {
+    flex-shrink: 0;
+    margin-top: 0.15rem;
+    color: var(--accent);
+  }
+  .callout-warning,
+  .callout-security {
+    border-left-color: var(--warning);
+  }
+  .callout-warning .callout-icon,
+  .callout-security .callout-icon {
+    color: var(--warning);
+  }
+  .callout-title {
+    font-weight: 650;
+    margin-bottom: 0.25rem;
+  }
+  .callout-body :global(a) {
+    color: var(--accent);
+    text-decoration: underline;
+  }
+  .callout-body :global(p + p) {
+    margin-top: 0.5rem;
+  }
+</style>

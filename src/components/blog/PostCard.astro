@@ -1,0 +1,68 @@
+---
+import { Image } from 'astro:assets';
+import { ArrowRight } from '@lucide/astro';
+import { blogCategories } from '~/config/taxonomy';
+import { categoryUrl, postReadingTime, postUrl, tagUrl, type Post } from '~/lib/content';
+import { formatDate } from '~/i18n/routing';
+import { useTranslations } from '~/i18n/ui';
+import DraftBadge from '~/components/ui/DraftBadge.astro';
+
+export interface Props {
+  post: Post;
+  headingLevel?: 2 | 3;
+  showCover?: boolean;
+}
+const { post, headingLevel = 3, showCover = true } = Astro.props;
+const lang = post.data.language;
+const t = useTranslations(lang);
+const Heading = headingLevel === 2 ? 'h2' : 'h3';
+const href = postUrl(post);
+---
+
+<article class="card card-interactive group relative flex h-full flex-col overflow-hidden">
+  {showCover && post.data.coverImage && (
+    <Image
+      src={post.data.coverImage}
+      alt={post.data.coverImageAlt ?? ''}
+      widths={[400, 800]}
+      sizes="(min-width: 1024px) 380px, (min-width: 640px) 50vw, 100vw"
+      class="aspect-[16/9] w-full border-b border-line object-cover"
+      loading="lazy"
+    />
+  )}
+  <div class="flex flex-1 flex-col p-6">
+    <div class="flex flex-wrap items-center gap-x-3 gap-y-2 font-mono text-xs text-fg-subtle">
+      <a href={categoryUrl(post.data.category, lang)} class="relative z-10 text-accent hover:underline">
+        {blogCategories[post.data.category][lang]}
+      </a>
+      <span aria-hidden="true">·</span>
+      <time datetime={post.data.publishedAt.toISOString()}>{formatDate(post.data.publishedAt, lang)}</time>
+      <span aria-hidden="true">·</span>
+      <span>
+        {postReadingTime(post)} {t('common.minRead')}
+      </span>
+      {post.data.draft && <DraftBadge lang={lang} />}
+    </div>
+    <Heading class="mt-3 font-display text-xl font-semibold text-fg">
+      <a href={href} class="after:absolute after:inset-0 after:content-[''] group-hover:text-accent">
+        {post.data.title}
+      </a>
+    </Heading>
+    <p class="mt-3 line-clamp-3 text-[0.9375rem] leading-relaxed text-fg-muted">{post.data.excerpt ?? post.data.description}</p>
+    {post.data.tags.length > 0 && (
+      <ul class="relative z-10 mt-5 flex flex-wrap gap-2" aria-label={t('common.tags')}>
+        {post.data.tags.slice(0, 4).map((tag) => (
+          <li>
+            <a href={tagUrl(tag, lang)} class="chip">
+              #{tag}
+            </a>
+          </li>
+        ))}
+      </ul>
+    )}
+    <span class="mt-auto inline-flex items-center gap-1.5 pt-5 text-sm font-semibold text-accent" aria-hidden="true">
+      {t('cta.readMore')}
+      <ArrowRight size={16} class="transition-transform group-hover:translate-x-0.5" />
+    </span>
+  </div>
+</article>

@@ -1,0 +1,95 @@
+---
+import { ArrowRight } from '@lucide/astro';
+import BaseLayout from '~/layouts/BaseLayout.astro';
+import PageHeader from '~/components/ui/PageHeader.astro';
+import ServiceIcon from '~/components/ui/ServiceIcon.astro';
+import { services } from '~/config/services';
+import type { Locale } from '~/config/site';
+import { localizePath, otherLocale } from '~/i18n/routing';
+import { useTranslations } from '~/i18n/ui';
+import { breadcrumbSchema } from '~/lib/seo';
+
+export interface Props {
+  lang: Locale;
+}
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+const crumbs = [
+  { name: t('nav.home'), href: localizePath('/', lang) },
+  { name: t('nav.services'), href: localizePath('/services', lang) },
+];
+const origin = (Astro.site ?? new URL('https://dominikhahn.io')).origin;
+const copy =
+  lang === 'de'
+    ? {
+        title: 'Leistungen',
+        desc: 'Beratung und Umsetzung in vier Bereichen: Agentic AI, Software Engineering, DevSecOps & Cloud sowie Digital Solutions & Media.',
+        intro: 'Beratung und Umsetzung aus einer Hand — inhabergeführt, technisch fundiert und ohne unnötige Komplexität.',
+        how: 'Vorgehen',
+      }
+    : {
+        title: 'Services',
+        desc: 'Consulting and delivery in four areas: agentic AI, software engineering, DevSecOps & cloud, and digital solutions & media.',
+        intro: 'Consulting and delivery from a single source — owner-operated, technically grounded and without unnecessary complexity.',
+        how: 'Approach',
+      };
+const approach = services[0]?.approach[lang] ?? [];
+---
+
+<BaseLayout
+  lang={lang}
+  title={copy.title}
+  description={copy.desc}
+  alternates={{ [otherLocale(lang)]: localizePath('/services', otherLocale(lang)) }}
+  structuredData={[breadcrumbSchema(crumbs, origin)]}
+>
+  <PageHeader lang={lang} eyebrow="DH Agentic Consulting" title={copy.title} description={copy.intro} crumbs={crumbs} />
+
+  <section class="container-page py-16 lg:py-20" aria-label={copy.title}>
+    <div class="grid gap-5 md:grid-cols-2">
+      {services.map((s) => (
+        <article class="card card-interactive group relative flex flex-col p-7 sm:p-8">
+          <ServiceIcon icon={s.icon} />
+          <h2 class="mt-6 font-display text-2xl font-semibold">
+            <a
+              href={localizePath(`/services/${s.slug}`, lang)}
+              class="after:absolute after:inset-0 after:content-[''] group-hover:text-accent"
+            >
+              {s.title[lang]}
+            </a>
+          </h2>
+          <p class="mt-3 leading-relaxed text-fg-muted">{s.short[lang]}</p>
+          <ul class="mt-6 grid gap-2 text-sm text-fg-muted sm:grid-cols-2">
+            {s.topics[lang].map((topic) => (
+              <li class="flex items-start gap-2">
+                <span class="mt-2 inline-block size-1 shrink-0 rounded-full bg-accent" aria-hidden="true" />
+                {topic}
+              </li>
+            ))}
+          </ul>
+          <span class="mt-auto inline-flex items-center gap-1.5 pt-6 text-sm font-semibold text-accent" aria-hidden="true">
+            {t('cta.learnMore')}
+            <ArrowRight size={16} />
+          </span>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <section class="border-t border-line bg-bg-subtle" aria-labelledby="approach">
+    <div class="container-page py-16 lg:py-20">
+      <h2 id="approach" class="font-display text-3xl font-semibold">
+        {copy.how}
+      </h2>
+      <ol class="mt-10 grid gap-5 md:grid-cols-2 lg:grid-cols-4">
+        {approach.map((step, i) => (
+          <li class="card p-6">
+            <span class="font-mono text-xs text-accent">0{i + 1}</span>
+            <h3 class="mt-3 font-display text-lg font-semibold">{step.title}</h3>
+            <p class="mt-2 text-sm leading-relaxed text-fg-muted">{step.text}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+</BaseLayout>

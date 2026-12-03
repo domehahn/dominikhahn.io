@@ -1,0 +1,88 @@
+---
+title: 'Wie diese Website gebaut ist: statisch, sicher, ohne Tracking'
+slug: wie-diese-website-gebaut-ist
+description: 'Architektur von dominikhahn.io: Astro, Content Collections, statische Suche, strikte Security-Header und Auslieferung über Cloudflare — und warum es kein Backend gibt.'
+excerpt: 'Eine persönliche Website braucht keine Datenbank. Ein Blick auf die Architektur dieser Seite und die Entscheidungen dahinter.'
+publishedAt: 2026-12-03
+author: Dominik Hahn
+category: software-architecture
+tags: [Astro, Security, Cloudflare, Static Site]
+relatedProjects: [dominikhahn-io]
+draft: false
+featured: true
+language: de
+translationKey: how-this-website-is-built
+---
+
+import Callout from '~/components/mdx/Callout.astro';
+import ArchitectureDiagram from '~/components/mdx/ArchitectureDiagram.astro';
+
+Diese Website ist bewusst einfach aufgebaut: Sie besteht ausschließlich aus statischen Dateien. Es gibt keine Datenbank, kein Content-Management-System, keine Server-Logik und keine Tracking-Skripte. Dieser Artikel beschreibt die wichtigsten Architekturentscheidungen. Der vollständige Quellcode liegt öffentlich auf [GitHub](https://github.com/domehahn/dominikhahn.io).
+
+## Statisch zuerst
+
+Alle Seiten werden zur Build-Zeit mit [Astro](https://astro.build/) erzeugt. Inhalte wie Blogartikel und Projekte sind MDX-Dateien im Repository und werden über typisierte Content Collections validiert. Ein fehlendes Pflichtfeld oder eine unbekannte Kategorie lässt den Build fehlschlagen — nicht erst die Leserinnen und Leser.
+
+<ArchitectureDiagram title="Vom Commit zur ausgelieferten Seite">
+
+```mermaid
+flowchart LR
+  A[MDX-Inhalte im Git-Repository] --> B[Pull Request]
+  B --> C[CI: Lint, Typen, Schema, Tests]
+  C --> D[Astro Build + Pagefind-Index]
+  D --> E[Statische Dateien]
+  E --> F[Cloudflare Static Assets]
+```
+
+</ArchitectureDiagram>
+
+Der Vorteil ist eine sehr kleine Angriffsfläche: Ohne Laufzeit-Code auf dem Server gibt es dort nichts, was kompromittiert werden könnte, außer der Auslieferung selbst.
+
+## Inhalte als Code
+
+Ein neuer Artikel entsteht über ein kleines Skript, das eine Vorlage mit gültigen Metadaten anlegt — immer als Entwurf:
+
+```sh
+pnpm new post --lang de --title "Mein neuer Artikel"
+```
+
+Die Frontmatter wird mit einem Zod-Schema geprüft. Ein Auszug:
+
+```ts
+const blog = defineCollection({
+  loader: glob({ pattern: '**/*.{md,mdx}', base: './src/content/blog' }),
+  schema: z.object({
+    title: z.string().min(3).max(120),
+    category: z.enum(blogCategoryKeys),
+    draft: z.boolean(), // bewusst ohne Standardwert
+  }),
+});
+```
+
+<Callout type="tip" title="Entwürfe bleiben Entwürfe">
+  Das Feld `draft` hat absichtlich keinen Standardwert. Jede Datei muss ausdrücklich angeben, ob sie
+  veröffentlicht werden darf. Produktions-Builds filtern Entwürfe heraus, und ein automatisierter
+  Test prüft das erzeugte Ergebnis.
+</Callout>
+
+## Sicherheit über HTTP-Header
+
+Sicherheitsrelevante Header werden über die Plattform gesetzt, nicht über HTML-Meta-Tags — denn Header wie `frame-ancestors` oder HSTS wirken nur als echte HTTP-Antwort-Header.
+
+| Header                      | Zweck                                                                           |
+| --------------------------- | ------------------------------------------------------------------------------- |
+| `Content-Security-Policy`   | Erlaubt Skripte nur vom eigenen Ursprung, verbietet Einbettung in fremde Frames |
+| `Strict-Transport-Security` | Erzwingt HTTPS im Browser                                                       |
+| `Referrer-Policy`           | Gibt beim Verlassen der Seite nur den Ursprung weiter                           |
+| `Permissions-Policy`        | Deaktiviert Kamera, Mikrofon, Geolocation und weitere APIs                      |
+| `X-Content-Type-Options`    | Verhindert MIME-Sniffing                                                        |
+
+Damit die Content Security Policy ohne `unsafe-inline` für Skripte auskommt, ist selbst das kleine Skript, das beim Laden das Farbschema setzt, eine eigene Datei.
+
+## Suche ohne externen Dienst
+
+Die Volltextsuche basiert auf [Pagefind](https://pagefind.app/). Der Suchindex wird beim Build erzeugt und vollständig im Browser abgefragt. Suchanfragen verlassen das Gerät nicht.
+
+## Fazit
+
+Für eine persönliche Website mit Blog und Projektseiten reicht eine statische Architektur vollkommen aus. Sie ist schnell, günstig zu betreiben, leicht zu prüfen und hat wenige bewegliche Teile — genau die Eigenschaften, die man sich auch für größere Systeme wünscht.
