@@ -6,7 +6,7 @@ const pages = [
   '/about',
   '/services/devsecops',
   '/projects',
-  '/projects/squora',
+  '/projects/dominikhahn-io',
   '/blog',
   '/blog/wie-diese-website-gebaut-ist',
   '/contact',

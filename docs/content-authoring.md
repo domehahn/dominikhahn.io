@@ -15,7 +15,7 @@ content-templates/  templates used by the scaffolding script
 pnpm new post    --lang de --title "Titel des Artikels" --template tutorial [--category devsecops]
 pnpm new post    --lang en --title "Article title" --template architecture-deep-dive
 pnpm new series  --lang de --series "GitOps in der Praxis" --titles "Grundlagen|Argo CD|Policies" [--category gitops]
-pnpm new update  --lang de --project squora --title "SQUORA: Update Dezember"
+pnpm new update  --lang de --project dominikhahn-io --title "Website: Update Dezember"
 pnpm new project --lang de --title "Mein Projekt" [--category open-source]
 ```
 

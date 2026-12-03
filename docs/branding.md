@@ -22,7 +22,6 @@ Both theme variants are rendered; CSS (`.logo-light` / `.logo-dark`) shows the m
 
 - Vector (SVG) versions of the logos — the supplied files are raster PNGs. An SVG master would give sharper rendering at small sizes and smaller files.
 - A dark-mode symbol without background and a dedicated small-size favicon mark (currently cropped from the horizontal lockup).
-- SQUORA's own logo — the project page uses a neutral initials tile until the official asset is added (`logo:` in the project frontmatter).
 - No portrait photo is used; add one only if a real, authorized image is supplied (`src/config/profile.ts › photo`).
 
 ## Design tokens
