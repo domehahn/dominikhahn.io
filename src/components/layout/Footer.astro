@@ -41,7 +41,7 @@ const icons = { github: CodeXml, linkedin: BriefcaseBusiness } as const;
     </nav>
 
     <div>
-      <h2 class="eyebrow">{lang === 'de' ? 'Profil' : 'Profile'}</h2>
+      <h2 class="eyebrow">{t('footer.profile')}</h2>
       <ul class="mt-4 grid gap-2 text-sm">
         {configuredSocial
           .filter((s) => s.id === 'github')
