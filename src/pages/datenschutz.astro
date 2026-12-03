@@ -5,107 +5,284 @@ import MissingConfig from '~/components/ui/MissingConfig.astro';
 import { legal } from '~/config/legal';
 import { site } from '~/config/site';
 const updated = new Intl.DateTimeFormat('de-DE', { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(legal.privacyLastUpdated));
+const contactEmail = legal.privacyEmail ?? legal.email;
+const authority = legal.supervisoryAuthority;
 ---
 
 <LegalLayout
   title="Datenschutzerklärung"
-  description="Datenschutzerklärung von dominikhahn.io: keine Cookies, kein Tracking, statische Auslieferung."
+  description="Datenschutzerklärung von dominikhahn.io: keine Cookies, kein Tracking, statische Auslieferung über Cloudflare."
 >
-  <p>Stand: {updated}</p>
+  <p>
+    <strong>Stand: {updated}</strong>
+  </p>
 
   <h2>1. Verantwortlicher</h2>
+  <p>Verantwortlicher im Sinne der Datenschutz-Grundverordnung (DSGVO) und anderer datenschutzrechtlicher Vorschriften ist:</p>
   <p>
-    Verantwortlich für die Datenverarbeitung auf dieser Website im Sinne der Datenschutz-Grundverordnung (DSGVO) ist:
-    <br />
     {legal.ownerName} · {legal.businessName}
     <br />
     <Address address={legal.address} label="Anschrift fehlt" />
     <br />
-    E-Mail: {legal.email ? <a href={`mailto:${legal.email}`}>{legal.email}</a> : <MissingConfig label="E-Mail-Adresse fehlt" />}
+    E-Mail: {contactEmail ? <a href={`mailto:${contactEmail}`}>{contactEmail}</a> : <MissingConfig label="E-Mail-Adresse fehlt" />}
   </p>
 
-  <h2>2. Grundsätze</h2>
+  <h2>2. Allgemeine Hinweise zur Datenverarbeitung</h2>
   <p>
-    Diese Website ist als rein statische Website umgesetzt. Sie verwendet keine Cookies, keine Analyse- oder Tracking-Werkzeuge, keine
-    Werbenetzwerke und bindet keine Inhalte von Drittanbietern (z.&nbsp;B. Schriftarten, Videos oder Social-Media-Plugins) ein, die beim
-    Seitenaufruf Daten an Dritte übertragen. Schriftarten werden lokal von dieser Website ausgeliefert.
+    Personenbezogene Daten sind alle Informationen, die sich auf eine identifizierte oder identifizierbare natürliche Person beziehen.
+    Hierzu können insbesondere IP-Adressen, Kommunikationsdaten und technische Nutzungsdaten gehören.
+  </p>
+  <p>
+    Ich verarbeite personenbezogene Daten nur, soweit dies zur Bereitstellung und Absicherung dieser Website, zur Bearbeitung von Anfragen
+    oder zur Erfüllung gesetzlicher Pflichten erforderlich ist. Diese Website ist als statische Website umgesetzt. Sie verwendet keine
+    Cookies, keine Analyse- oder Tracking-Werkzeuge und keine Werbenetzwerke. Schriftarten werden lokal von dieser Website ausgeliefert; es
+    werden keine Inhalte von Drittanbietern eingebunden, die beim Seitenaufruf Daten an Dritte übertragen.
   </p>
 
-  <h2>3. Hosting und Server-Logdateien</h2>
+  <h2>3. Aufruf und Bereitstellung der Website</h2>
   <p>
-    Die Website wird über {legal.hosting.name}, {legal.hosting.address}, ausgeliefert. Beim Aufruf der Website verarbeitet der
-    Hosting-Anbieter technisch notwendige Daten, insbesondere die IP-Adresse, Datum und Uhrzeit des Zugriffs, die aufgerufene Adresse, den
-    Referrer, den verwendeten Browser und das Betriebssystem. Die Verarbeitung ist erforderlich, um die Website auszuliefern und vor
-    Angriffen und Missbrauch zu schützen.
+    Beim Aufruf dieser Website werden technisch erforderliche Informationen zwischen Ihrem Endgerät, Ihrem Browser und der eingesetzten
+    Web-Infrastruktur übertragen. Ohne diese Verarbeitung kann die Website nicht an Ihr Endgerät ausgeliefert werden. Dabei können
+    insbesondere folgende Daten verarbeitet werden:
+  </p>
+  <ul>
+    <li>IP-Adresse des zugreifenden Endgeräts,</li>
+    <li>Datum und Uhrzeit des Zugriffs,</li>
+    <li>aufgerufene Adresse beziehungsweise URL,</li>
+    <li>übertragene Datenmenge,</li>
+    <li>HTTP-Methode und HTTP-Statuscode,</li>
+    <li>Referrer-URL, sofern vom Browser übertragen,</li>
+    <li>Browsertyp, Browserversion, Betriebssystem und User-Agent,</li>
+    <li>technische Informationen zur Verbindung, Auslieferung und Absicherung der Website.</li>
+  </ul>
+  <p>
+    Die Verarbeitung erfolgt auf Grundlage von Art. 6 Abs. 1 lit. f DSGVO. Mein berechtigtes Interesse besteht in der sicheren, stabilen,
+    performanten und fehlerfreien Bereitstellung dieser Website.
+  </p>
+
+  <h2>4. Hosting, Content Delivery und Sicherheit durch Cloudflare</h2>
+  <p>
+    Diese Website wird über Dienste von Cloudflare bereitgestellt und abgesichert. Cloudflare wird als Hosting- und
+    Content-Delivery-Infrastruktur, Reverse-Proxy sowie zum Schutz vor Angriffen, missbräuchlichen Zugriffen und Überlastung eingesetzt.
+  </p>
+  <p>Anbieter der Cloudflare-Dienste sind insbesondere:</p>
+  <p>
+    Cloudflare, Inc.
+    <br />
+    101 Townsend Street
+    <br />
+    San Francisco, California 94107
+    <br />
+    USA
+  </p>
+  <p>sowie die europäische Konzerngesellschaft:</p>
+  <p>
+    Cloudflare Germany GmbH
+    <br />
+    c/o Design Offices München Atlas
+    <br />
+    Rosenheimer Straße 143C, 8. Etage
+    <br />
+    81671 München
+    <br />
+    Deutschland
   </p>
   <p>
-    Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO. Das berechtigte Interesse liegt in der sicheren und stabilen Bereitstellung der Website.
-    Eine Übermittlung personenbezogener Daten in die USA ist dabei nicht auszuschließen. Weitere Informationen:{' '}
+    Da sämtliche Anfragen über das Netzwerk von Cloudflare geleitet werden, verarbeitet Cloudflare die in Abschnitt 3 genannten technischen
+    Zugriffsdaten. Die Verarbeitung dient insbesondere:
+  </p>
+  <ul>
+    <li>der Auslieferung und Zwischenspeicherung von Inhalten,</li>
+    <li>der Verkürzung von Ladezeiten,</li>
+    <li>der Erkennung und Abwehr von Angriffen,</li>
+    <li>dem Schutz vor Bots, Missbrauch und Überlastung,</li>
+    <li>der Fehleranalyse und Sicherstellung der Verfügbarkeit.</li>
+  </ul>
+  <p>
+    Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO. Mein berechtigtes Interesse liegt in der sicheren, zuverlässigen und effizienten
+    Bereitstellung dieser Website.
+  </p>
+  <p>
+    Soweit Cloudflare personenbezogene Daten in meinem Auftrag verarbeitet, erfolgt dies auf Grundlage der geltenden Vertragsbedingungen und
+    des Data Processing Addendum von Cloudflare. Weitere Informationen finden Sie in der{' '}
     <a href={legal.hosting.privacyUrl} rel="noopener noreferrer">
       Datenschutzerklärung von Cloudflare
+    </a>{' '}
+    und im{' '}
+    <a href="https://www.cloudflare.com/cloudflare-customer-dpa/" rel="noopener noreferrer">
+      Data Processing Addendum
     </a>
     .
   </p>
+
+  <h2>5. Server- und Sicherheitsprotokolle</h2>
   <p>
-    <MissingConfig
-      label="Prüfen"
-      hint="Auftragsverarbeitungsvertrag (DPA) mit dem Hosting-Anbieter, Übermittlungsgrundlage (z. B. EU-U.S. Data Privacy Framework) und Speicherdauer der Logs ergänzen"
-    />
+    Cloudflare kann technische Protokoll- und Sicherheitsdaten verarbeiten, um die Website bereitzustellen, Fehler zu analysieren, Angriffe
+    zu erkennen und die Stabilität der Infrastruktur sicherzustellen.
+  </p>
+  <p>
+    Die Protokolldaten werden nur so lange gespeichert, wie dies für den jeweiligen Betriebs- oder Sicherheitszweck erforderlich ist. Eine
+    längere Speicherung kann erfolgen, wenn ein konkreter Sicherheitsvorfall untersucht werden muss oder gesetzliche Aufbewahrungspflichten
+    bestehen. Anschließend werden die Daten gelöscht oder anonymisiert.
   </p>
 
-  <h2>4. Lokale Speicherung der Farbschema-Einstellung</h2>
+  <h2>6. Lokale Speicherung der Farbschema-Einstellung</h2>
   <p>
     Wenn Sie das Farbschema (hell/dunkel) manuell umschalten, wird diese Einstellung im lokalen Speicher Ihres Browsers (
-    <code>localStorage</code>) unter dem Schlüssel <code>theme</code> abgelegt. Die Information verlässt Ihr Gerät nicht und wird nicht an
-    diese Website oder Dritte übertragen. Die Speicherung ist für die von Ihnen ausdrücklich gewünschte Funktion erforderlich (§ 25 Abs. 2
-    Nr. 2 TDDDG). Sie können den Eintrag jederzeit über die Einstellungen Ihres Browsers löschen.
+    <code>localStorage</code>) unter dem Schlüssel <code>theme</code> abgelegt. Die gespeicherte Information enthält ausschließlich die
+    gewählte Darstellungseinstellung. Sie verlässt Ihr Gerät nicht, wird nicht zu Analyse- oder Marketingzwecken verwendet und nicht an mich
+    oder Dritte übertragen.
+  </p>
+  <p>
+    Die Speicherung erfolgt gemäß § 25 Abs. 2 Nr. 2 TDDDG, da sie erforderlich ist, um die von Ihnen gewählte Darstellung bei weiteren
+    Seitenaufrufen beizubehalten. Sie können den Eintrag jederzeit über die Einstellungen Ihres Browsers löschen.
   </p>
 
-  <h2>5. Suche</h2>
+  <h2>7. Suche</h2>
   <p>
     Die Suchfunktion arbeitet vollständig in Ihrem Browser. Der Suchindex wird von dieser Website geladen; Ihre Suchanfragen werden nicht an
     einen Server übermittelt.
   </p>
 
-  <h2>6. Kontaktaufnahme per E-Mail</h2>
+  <h2>8. Kontaktaufnahme per E-Mail</h2>
   <p>
-    Wenn Sie mich per E-Mail kontaktieren, verarbeite ich die von Ihnen übermittelten Daten (z.&nbsp;B. Name, E-Mail-Adresse, Inhalt der
-    Nachricht), um Ihre Anfrage zu bearbeiten. Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO, sofern Ihre Anfrage auf einen
-    Vertragsabschluss gerichtet ist, im Übrigen Art. 6 Abs. 1 lit. f DSGVO. Die Daten werden gelöscht, sobald sie für die Bearbeitung nicht
-    mehr erforderlich sind und keine gesetzlichen Aufbewahrungspflichten entgegenstehen.
+    Wenn Sie mich per E-Mail kontaktieren, verarbeite ich Ihre E-Mail-Adresse, den Inhalt Ihrer Nachricht sowie weitere von Ihnen
+    übermittelte Informationen zur Bearbeitung und Beantwortung Ihrer Anfrage.
+  </p>
+  {legal.emailProvider ? (
+    <>
+      <p>Für die E-Mail-Kommunikation verwende ich den Dienst Gmail. Anbieter ist:</p>
+      <p>
+        {legal.emailProvider.name}
+        <br />
+        {legal.emailProvider.address}
+      </p>
+      <p>
+        Im Rahmen der Bereitstellung des Dienstes kann eine Verarbeitung durch verbundene Unternehmen von Google, insbesondere in den USA,
+        stattfinden. Weitere Informationen zur Datenverarbeitung enthält die{' '}
+        <a href={legal.emailProvider.privacyUrl} rel="noopener noreferrer">
+          Datenschutzerklärung von Google
+        </a>
+        .
+      </p>
+    </>
+  ) : (
+    <p>
+      <MissingConfig label="E-Mail-Anbieter fehlt" hint="emailProvider in src/config/legal.ts setzen" />
+    </p>
+  )}
+  <p>
+    Die Verarbeitung erfolgt, soweit Ihre Anfrage der Vertragsanbahnung dient, auf Grundlage von Art. 6 Abs. 1 lit. b DSGVO. Im Übrigen
+    erfolgt sie auf Grundlage von Art. 6 Abs. 1 lit. f DSGVO. Mein berechtigtes Interesse besteht in der Bearbeitung der an mich gerichteten
+    Kommunikation.
   </p>
   <p>
-    <MissingConfig label="Prüfen" hint="E-Mail-Anbieter und dessen Datenverarbeitung ergänzen" />
+    Die Daten werden gelöscht, sobald die Anfrage abschließend bearbeitet wurde und keine gesetzlichen Aufbewahrungspflichten oder
+    berechtigten Gründe für eine weitere Speicherung bestehen.
   </p>
 
-  <h2>7. Externe Links und Teilen-Funktion</h2>
+  <h2>9. Externe Links</h2>
   <p>
-    Diese Website enthält Links zu externen Websites (z.&nbsp;B. GitHub, LinkedIn, X, Bluesky). Es handelt sich um einfache Links: Erst wenn
-    Sie einen Link anklicken, werden Sie zur jeweiligen Website weitergeleitet und es gelten deren Datenschutzbestimmungen. Vorher werden
-    keine Daten an diese Anbieter übertragen.
+    Diese Website enthält Links zu externen Angeboten, insbesondere zu GitHub und zu meinem Blog AgenticStack. Durch das bloße Anzeigen
+    eines normalen Textlinks werden grundsätzlich keine Daten an die verlinkte Website übertragen.
+  </p>
+  <p>
+    Erst wenn Sie einen externen Link aufrufen, verlassen Sie diese Website. Für die anschließende Datenverarbeitung ist der jeweilige
+    Betreiber des externen Angebots verantwortlich. Es gelten dessen Datenschutzbestimmungen.
   </p>
 
-  <h2>8. Ihre Rechte</h2>
+  <h2>10. Empfänger personenbezogener Daten</h2>
   <p>
-    Sie haben das Recht auf Auskunft (Art. 15 DSGVO), Berichtigung (Art. 16 DSGVO), Löschung (Art. 17 DSGVO), Einschränkung der Verarbeitung
-    (Art. 18 DSGVO), Datenübertragbarkeit (Art. 20 DSGVO) sowie Widerspruch gegen Verarbeitungen auf Grundlage von Art. 6 Abs. 1 lit. f
-    DSGVO (Art. 21 DSGVO).
+    Personenbezogene Daten werden nur an Empfänger übermittelt, wenn dies zur Erfüllung der beschriebenen Zwecke erforderlich ist, eine
+    gesetzliche Verpflichtung besteht oder eine andere Rechtsgrundlage die Übermittlung erlaubt. Zu den möglichen Empfängern gehören
+    insbesondere:
+  </p>
+  <ul>
+    <li>Cloudflare und verbundene Cloudflare-Unternehmen,</li>
+    {legal.emailProvider && <li>Google (bei der Kommunikation per E-Mail),</li>}
+    <li>Behörden, Gerichte oder andere öffentliche Stellen, soweit eine gesetzliche Verpflichtung besteht,</li>
+    <li>Rechts- und Fachberater, soweit dies zur Wahrung meiner Rechte erforderlich ist.</li>
+  </ul>
+
+  <h2>11. Datenübermittlungen in Drittländer</h2>
+  <p>
+    Cloudflare ist eine international tätige Unternehmensgruppe mit Hauptsitz in den USA.
+    {legal.emailProvider && ' Google LLC ist ein Unternehmen mit Sitz in den USA.'} Im Rahmen der Bereitstellung der Cloudflare-Dienste
+    {legal.emailProvider && ' und bei der E-Mail-Kommunikation'} kann eine Verarbeitung personenbezogener Daten außerhalb des Europäischen
+    Wirtschaftsraums stattfinden.
   </p>
   <p>
-    Sie haben zudem das Recht, sich bei einer Datenschutz-Aufsichtsbehörde zu beschweren (Art. 77 DSGVO). Zuständig ist:
-    <br />
-    {legal.supervisoryAuthority ? (
-      <a href={legal.supervisoryAuthority.url} rel="noopener noreferrer">
-        {legal.supervisoryAuthority.name}
+    Cloudflare{legal.emailProvider && ' und Google LLC'} verfügen über eine Zertifizierung nach dem EU-U.S. Data Privacy Framework. Soweit
+    dieser Angemessenheitsbeschluss nicht anwendbar ist, sehen die jeweiligen Data Processing Addenda die Verwendung der
+    Standardvertragsklauseln der Europäischen Kommission und ergänzender Schutzmaßnahmen vor.
+  </p>
+  <p>
+    Trotz dieser Mechanismen kann bei einer Verarbeitung in Drittländern nicht ausgeschlossen werden, dass dortige Behörden unter den
+    Voraussetzungen des jeweiligen nationalen Rechts Zugriff auf Daten erhalten.
+  </p>
+
+  <h2>12. Ihre Rechte als betroffene Person</h2>
+  <p>Soweit die gesetzlichen Voraussetzungen erfüllt sind, stehen Ihnen insbesondere folgende Rechte zu:</p>
+  <ul>
+    <li>Auskunft gemäß Art. 15 DSGVO,</li>
+    <li>Berichtigung gemäß Art. 16 DSGVO,</li>
+    <li>Löschung gemäß Art. 17 DSGVO,</li>
+    <li>Einschränkung der Verarbeitung gemäß Art. 18 DSGVO,</li>
+    <li>Datenübertragbarkeit gemäß Art. 20 DSGVO,</li>
+    <li>Widerspruch gemäß Art. 21 DSGVO.</li>
+  </ul>
+  <p>Zur Ausübung Ihrer Rechte genügt eine formlose Nachricht an die in Abschnitt 1 genannte E-Mail-Adresse.</p>
+
+  <h2>13. Widerspruch gegen die Verarbeitung</h2>
+  <p>
+    Erfolgt eine Verarbeitung auf Grundlage von Art. 6 Abs. 1 lit. f DSGVO, haben Sie gemäß Art. 21 DSGVO das Recht, aus Gründen, die sich
+    aus Ihrer besonderen Situation ergeben, jederzeit gegen die Verarbeitung Ihrer personenbezogenen Daten Widerspruch einzulegen.
+  </p>
+  <p>
+    Ich verarbeite die betroffenen personenbezogenen Daten anschließend nicht mehr, es sei denn, ich kann zwingende schutzwürdige Gründe für
+    die Verarbeitung nachweisen, die Ihre Interessen, Rechte und Freiheiten überwiegen, oder die Verarbeitung dient der Geltendmachung,
+    Ausübung oder Verteidigung von Rechtsansprüchen.
+  </p>
+
+  <h2>14. Beschwerderecht bei einer Aufsichtsbehörde</h2>
+  <p>
+    Sie haben gemäß Art. 77 DSGVO das Recht, sich bei einer Datenschutzaufsichtsbehörde zu beschweren. Dies gilt insbesondere bei der
+    Aufsichtsbehörde Ihres gewöhnlichen Aufenthaltsorts, Ihres Arbeitsplatzes oder des Orts des mutmaßlichen Verstoßes. Für den
+    Verantwortlichen zuständig ist grundsätzlich:
+  </p>
+  {authority ? (
+    <p>
+      {authority.name}
+      {authority.address && (
+        <>
+          <br />
+          <Address address={authority.address} />
+        </>
+      )}
+      {authority.email && (
+        <>
+          <br />
+          E-Mail: <a href={`mailto:${authority.email}`}>{authority.email}</a>
+        </>
+      )}
+      <br />
+      Website:{' '}
+      <a href={authority.url} rel="noopener noreferrer">
+        {authority.url.replace(/^https?:\/\//, '').replace(/\/$/, '')}
       </a>
-    ) : (
+    </p>
+  ) : (
+    <p>
       <MissingConfig label="Aufsichtsbehörde fehlt" hint="abhängig vom Bundesland des Unternehmenssitzes" />
-    )}
-  </p>
+    </p>
+  )}
 
-  <h2>9. Änderungen</h2>
+  <h2>15. Automatisierte Entscheidungsfindung</h2>
+  <p>Es findet keine automatisierte Entscheidungsfindung einschließlich Profiling im Sinne von Art. 22 DSGVO statt.</p>
+
+  <h2>16. Änderungen dieser Datenschutzerklärung</h2>
   <p>
-    Diese Datenschutzerklärung wird angepasst, sobald sich die Website oder die Rechtslage ändert. Es gilt die jeweils auf {site.domain}{' '}
-    veröffentlichte Fassung.
+    Ich passe diese Datenschutzerklärung an, wenn sich die Website, die eingesetzten Dienste, die Datenverarbeitungen oder die rechtlichen
+    Anforderungen ändern. Es gilt die jeweils auf {site.domain} veröffentlichte aktuelle Fassung.
   </p>
 </LegalLayout>

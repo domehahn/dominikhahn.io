@@ -11,11 +11,8 @@ export const site = {
   slogan: 'Next Level Solutions',
   defaultLocale: 'de',
   locales: ['de', 'en'],
-  /**
-   * Public contact address shown on the contact page and in the footer.
-   * NOT CONFIGURED: set a real mailbox before production (e.g. a role address on dominikhahn.io).
-   */
-  email: null as string | null,
+  /** Public contact address shown on the contact page and in the footer. */
+  email: 'info@dominikhahn.io' as string | null,
   /** The owner's technical blog is published externally on AgenticStack. */
   blog: {
     name: 'AgenticStack',
