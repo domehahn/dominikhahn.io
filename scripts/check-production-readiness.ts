@@ -4,7 +4,7 @@
  * Uses Node's built-in TypeScript type stripping (Node >= 22.18).
  */
 import { readFileSync } from 'node:fs';
-import { legalIssues } from '../src/config/legal.ts';
+import { legalIssues, legalOpenItems } from '../src/config/legal.ts';
 
 const problems: string[] = [];
 
@@ -30,5 +30,10 @@ if (problems.length > 0) {
   for (const p of problems) console.error(`  • ${p}`);
   console.error('\nSiehe docs/legal-configuration.md.');
   process.exit(1);
+}
+const open = legalOpenItems();
+if (open.length > 0) {
+  console.warn(`⚠ ${open.length} zurückgestellte Punkte (blockieren nicht):`);
+  for (const o of open) console.warn(`  • legal.${o.field}: ${o.message}`);
 }
 console.log('✔ Produktionsbereit: alle Pflichtangaben sind konfiguriert.');

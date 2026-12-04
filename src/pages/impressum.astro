@@ -33,7 +33,7 @@ import { legal } from '~/config/legal';
       </p>
     </>
   )}
-  {legal.hasVatId === null && (
+  {legal.hasVatId === null && !legal.deferred.includes('hasVatId') && (
     <p>
       <MissingConfig label="Angabe zur USt-IdNr. fehlt" hint="hasVatId in src/config/legal.ts setzen" />
     </p>
@@ -54,7 +54,7 @@ import { legal } from '~/config/legal';
       </p>
     </>
   )}
-  {legal.isRegistered === null && (
+  {legal.isRegistered === null && !legal.deferred.includes('isRegistered') && (
     <p>
       <MissingConfig label="Angabe zum Registereintrag fehlt" hint="isRegistered in src/config/legal.ts setzen" />
     </p>

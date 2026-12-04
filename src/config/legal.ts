@@ -46,8 +46,13 @@ export interface LegalConfig {
   emailProvider: { name: string; address: string; privacyUrl: string } | null;
   /** Hosting provider stated in the privacy policy. */
   hosting: { name: string; address: string; privacyUrl: string };
-  /** Set to true only after the final legal texts were reviewed by a qualified person. */
+  /** Set to true once the owner has approved the final legal texts. This is not a professional legal review. */
   reviewed: boolean;
+  /**
+   * Questions the owner has explicitly postponed. A postponed field that is still `null` does not block
+   * production and is not rendered, but the readiness check keeps listing it as an open item.
+   */
+  deferred: Array<'hasVatId' | 'isRegistered'>;
   /** Date (YYYY-MM-DD) of the last content update of the privacy policy. */
   privacyLastUpdated: string;
 }
@@ -85,7 +90,10 @@ export const legal: LegalConfig = {
     address: '101 Townsend St, San Francisco, CA 94107, USA',
     privacyUrl: 'https://www.cloudflare.com/de-de/privacypolicy/',
   },
-  reviewed: false,
+  // Approved by the owner on 2026-12-04 (owner approval, not a professional legal review).
+  reviewed: true,
+  // The owner postponed the VAT ID and register questions on 2026-12-04. Answer them before relying on the Impressum.
+  deferred: ['hasVatId', 'isRegistered'],
   privacyLastUpdated: '2026-12-03',
 };
 
@@ -100,10 +108,12 @@ export function legalIssues(config: LegalConfig = legal): LegalIssue[] {
   if (!config.address) issues.push({ field: 'address', message: 'Ladungsfähige Anschrift fehlt.' });
   if (!config.email) issues.push({ field: 'email', message: 'E-Mail-Adresse fehlt.' });
   if (!config.phone) issues.push({ field: 'phone', message: 'Telefonnummer (oder anderer schneller Kontaktweg) fehlt.' });
-  if (config.hasVatId === null) issues.push({ field: 'hasVatId', message: 'Angabe fehlt, ob eine USt-IdNr. vorhanden ist.' });
+  if (config.hasVatId === null && !config.deferred.includes('hasVatId'))
+    issues.push({ field: 'hasVatId', message: 'Angabe fehlt, ob eine USt-IdNr. vorhanden ist.' });
   if (config.hasVatId === true && !config.vatId)
     issues.push({ field: 'vatId', message: 'USt-IdNr. als vorhanden markiert, aber nicht eingetragen.' });
-  if (config.isRegistered === null) issues.push({ field: 'isRegistered', message: 'Angabe fehlt, ob ein Registereintrag besteht.' });
+  if (config.isRegistered === null && !config.deferred.includes('isRegistered'))
+    issues.push({ field: 'isRegistered', message: 'Angabe fehlt, ob ein Registereintrag besteht.' });
   if (config.isRegistered === true && !config.register)
     issues.push({ field: 'register', message: 'Registereintrag als vorhanden markiert, aber nicht eingetragen.' });
   if (!config.editorialResponsible?.address)
@@ -116,6 +126,16 @@ export function legalIssues(config: LegalConfig = legal): LegalIssue[] {
     issues.push({ field: 'supervisoryAuthority', message: 'Zuständige Datenschutz-Aufsichtsbehörde fehlt.' });
   if (!config.reviewed) issues.push({ field: 'reviewed', message: 'Rechtstexte sind nicht als geprüft markiert (reviewed: false).' });
   return issues;
+}
+
+/** Postponed questions that are still unanswered. They do not block production. */
+export function legalOpenItems(config: LegalConfig = legal): LegalIssue[] {
+  const open: LegalIssue[] = [];
+  if (config.hasVatId === null && config.deferred.includes('hasVatId'))
+    open.push({ field: 'hasVatId', message: 'Zurückgestellt: Angabe, ob eine USt-IdNr. vorhanden ist.' });
+  if (config.isRegistered === null && config.deferred.includes('isRegistered'))
+    open.push({ field: 'isRegistered', message: 'Zurückgestellt: Angabe, ob ein Registereintrag besteht.' });
+  return open;
 }
 
 export const legalComplete = legalIssues().length === 0;

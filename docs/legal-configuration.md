@@ -11,17 +11,19 @@ All legally relevant data lives in one place: **`src/config/legal.ts`**. Pages `
 | Setting                            | Status                                 | Notes                                                                |
 | ---------------------------------- | -------------------------------------- | -------------------------------------------------------------------- |
 | `ownerName` / `businessName`       | ✓ Dominik Hahn / DH Agentic Consulting | from the project brief                                               |
-| `address`                          | **missing**                            | ladungsfähige Anschrift (no P.O. box) — § 5 DDG                      |
-| `email`                            | **missing**                            | § 5 DDG                                                              |
-| `phone`                            | **missing**                            | fast direct contact; commonly a phone number                         |
-| `hasVatId` / `vatId`               | **missing**                            | state whether a USt-IdNr. exists; enter it if yes (§ 27a UStG)       |
+| `address`                          | ✓ configured                           | ladungsfähige Anschrift (no P.O. box) — § 5 DDG                      |
+| `email`                            | ✓ configured                           | § 5 DDG                                                              |
+| `phone`                            | ✓ configured                           | fast direct contact; commonly a phone number                         |
+| `hasVatId` / `vatId`               | **postponed** (`deferred`)             | state whether a USt-IdNr. exists; enter it if yes (§ 27a UStG)       |
 | `economicId`                       | optional                               | Wirtschafts-Identifikationsnummer, if issued                         |
-| `isRegistered` / `register`        | **missing**                            | individual businesses are usually not registered — set `false` if so |
-| `editorialResponsible.address`     | **missing**                            | § 18 Abs. 2 MStV (journalistic-editorial content, e.g. the blog)     |
-| `supervisoryAuthority`             | **missing**                            | data protection authority of the federal state of the business seat  |
-| `reviewed`                         | **false**                              | set `true` only after a qualified review                             |
-| `src/config/site.ts › email`       | **missing**                            | public contact address used on /contact and in the footer            |
-| `src/config/profile.ts › reviewed` | **false**                              | owner confirms the About page texts (no invented facts)              |
+| `isRegistered` / `register`        | **postponed** (`deferred`)             | individual businesses are usually not registered — set `false` if so |
+| `editorialResponsible.address`     | ✓ configured                           | § 18 Abs. 2 MStV (journalistic-editorial content, e.g. the blog)     |
+| `supervisoryAuthority`             | ✓ configured                           | data protection authority of the federal state of the business seat  |
+| `reviewed`                         | ✓ true (owner approval 2026-12-04)     | owner approval; not a professional legal review                      |
+| `src/config/site.ts › email`       | ✓ configured                           | public contact address used on /contact and in the footer            |
+| `src/config/profile.ts › reviewed` | ✓ true (2026-12-04)                    | owner confirms the About page texts (no invented facts)              |
+
+Postponed questions are listed in `legal.deferred`. While one is unanswered (`null`), it neither blocks `pnpm check:production` nor renders a placeholder; the check prints it as an open item. Remove it from `deferred` once answered.
 
 ## Privacy policy notes
 
