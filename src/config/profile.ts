@@ -25,7 +25,8 @@ export interface Competency {
 
 export const profile = {
   /** Set to true after the owner reviewed all texts on this page. */
-  reviewed: false,
+  // Confirmed by the owner on 2026-12-04.
+  reviewed: true,
   /** Path to an authorized portrait in src/assets — null renders no photo (never use generated portraits). */
   photo: null as null | { src: string; alt: L },
   /** As published on agenticstack.eu. */

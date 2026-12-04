@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { slugify } from '~/config/taxonomy';
 import { localizePath, localeFromPath, stripLocale, otherLocale } from '~/i18n/routing';
 import { absoluteUrl, jsonLd, pageTitle } from '~/lib/seo';
-import { legal, legalIssues, type LegalConfig } from '~/config/legal';
+import { legal, legalIssues, legalOpenItems, type LegalConfig } from '~/config/legal';
 
 describe('slugify', () => {
   it('creates kebab-case slugs incl. German characters', () => {
@@ -65,6 +65,15 @@ describe('legal readiness', () => {
       reviewed: true,
     };
     expect(legalIssues(complete)).toEqual([]);
+  });
+  it('does not block on postponed questions but keeps them open', () => {
+    const cfg: LegalConfig = { ...legal, hasVatId: null, isRegistered: null, deferred: ['hasVatId', 'isRegistered'] };
+    const fields = legalIssues(cfg).map((i) => i.field);
+    expect(fields).not.toContain('hasVatId');
+    expect(fields).not.toContain('isRegistered');
+    expect(legalOpenItems(cfg).map((i) => i.field)).toEqual(['hasVatId', 'isRegistered']);
+    const notDeferred: LegalConfig = { ...cfg, deferred: [] };
+    expect(legalIssues(notDeferred).map((i) => i.field)).toEqual(expect.arrayContaining(['hasVatId', 'isRegistered']));
   });
   it('requires the VAT ID when one is declared', () => {
     const cfg: LegalConfig = { ...legal, hasVatId: true, vatId: null };
