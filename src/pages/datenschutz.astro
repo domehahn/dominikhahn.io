@@ -152,17 +152,16 @@ const authority = legal.supervisoryAuthority;
   </p>
   {legal.emailProvider ? (
     <>
-      <p>Für die E-Mail-Kommunikation verwende ich den Dienst Gmail. Anbieter ist:</p>
+      <p>Mein E-Mail-Postfach wird von folgendem Anbieter betrieben:</p>
       <p>
         {legal.emailProvider.name}
         <br />
         {legal.emailProvider.address}
       </p>
       <p>
-        Im Rahmen der Bereitstellung des Dienstes kann eine Verarbeitung durch verbundene Unternehmen von Google, insbesondere in den USA,
-        stattfinden. Weitere Informationen zur Datenverarbeitung enthält die{' '}
+        Der Anbieter verarbeitet die E-Mails in meinem Auftrag. Weitere Informationen zur Datenverarbeitung enthält die{' '}
         <a href={legal.emailProvider.privacyUrl} rel="noopener noreferrer">
-          Datenschutzerklärung von Google
+          Datenschutzerklärung von STRATO
         </a>
         .
       </p>
@@ -234,23 +233,21 @@ const authority = legal.supervisoryAuthority;
   </p>
   <ul>
     <li>Cloudflare und verbundene Cloudflare-Unternehmen (Hosting, Kontaktformular und Zustellung der Formular-E-Mails),</li>
-    {legal.emailProvider && <li>Google (bei der Kommunikation per E-Mail),</li>}
+    {legal.emailProvider && <li>STRATO (Betrieb des E-Mail-Postfachs),</li>}
     <li>Behörden, Gerichte oder andere öffentliche Stellen, soweit eine gesetzliche Verpflichtung besteht,</li>
     <li>Rechts- und Fachberater, soweit dies zur Wahrung meiner Rechte erforderlich ist.</li>
   </ul>
 
   <h2>12. Datenübermittlungen in Drittländer</h2>
   <p>
-    Cloudflare ist eine international tätige Unternehmensgruppe mit Hauptsitz in den USA.
-    {legal.emailProvider && ' Google LLC ist ein Unternehmen mit Sitz in den USA.'} Im Rahmen der Bereitstellung der Cloudflare-Dienste
-    (einschließlich Kontaktformular)
-    {legal.emailProvider && ' und bei der E-Mail-Kommunikation'} kann eine Verarbeitung personenbezogener Daten außerhalb des Europäischen
+    Cloudflare ist eine international tätige Unternehmensgruppe mit Hauptsitz in den USA. Im Rahmen der Bereitstellung der
+    Cloudflare-Dienste (einschließlich Kontaktformular) kann eine Verarbeitung personenbezogener Daten außerhalb des Europäischen
     Wirtschaftsraums stattfinden.
   </p>
   <p>
-    Cloudflare{legal.emailProvider && ' und Google LLC'} verfügen über eine Zertifizierung nach dem EU-U.S. Data Privacy Framework. Soweit
-    dieser Angemessenheitsbeschluss nicht anwendbar ist, sehen die jeweiligen Data Processing Addenda die Verwendung der
-    Standardvertragsklauseln der Europäischen Kommission und ergänzender Schutzmaßnahmen vor.
+    Cloudflare verfügt über eine Zertifizierung nach dem EU-U.S. Data Privacy Framework. Soweit dieser Angemessenheitsbeschluss nicht
+    anwendbar ist, sieht das Data Processing Addendum von Cloudflare die Verwendung der Standardvertragsklauseln der Europäischen Kommission
+    und ergänzender Schutzmaßnahmen vor.
   </p>
   <p>
     Trotz dieser Mechanismen kann bei einer Verarbeitung in Drittländern nicht ausgeschlossen werden, dass dortige Behörden unter den

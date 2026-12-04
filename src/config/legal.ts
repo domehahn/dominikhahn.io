@@ -79,11 +79,11 @@ export const legal: LegalConfig = {
     address: { street: 'Hintere Bleiche 34', postalCode: '55116', city: 'Mainz', country: 'Deutschland' },
     email: 'poststelle@datenschutz.rlp.de',
   },
-  // Same setup as the owner's published privacy policy on agenticstack.eu — confirm for dominikhahn.io.
+  // The domain's MX records point to STRATO (smtpin.rzone.de); confirmed by the owner's DNS on 2026-12-04.
   emailProvider: {
-    name: 'Google Ireland Limited (Gmail)',
-    address: 'Gordon House, Barrow Street, Dublin 4, Irland',
-    privacyUrl: 'https://policies.google.com/privacy',
+    name: 'STRATO GmbH',
+    address: 'Otto-Ostrowski-Straße 7, 10249 Berlin, Deutschland',
+    privacyUrl: 'https://www.strato.de/datenschutz/',
   },
   hosting: {
     name: 'Cloudflare, Inc.',
@@ -94,7 +94,7 @@ export const legal: LegalConfig = {
   reviewed: true,
   // The owner postponed the VAT ID and register questions on 2026-12-04. Answer them before relying on the Impressum.
   deferred: ['hasVatId', 'isRegistered'],
-  privacyLastUpdated: '2026-12-03',
+  privacyLastUpdated: '2026-12-04',
 };
 
 export interface LegalIssue {

@@ -60,7 +60,7 @@ Email Service requires the zone to use Cloudflare DNS. These steps create DNS re
 
 1. Add the zone `dominikhahn.io` to Cloudflare if it is not there yet (see deployment.md).
 2. **Email → Email Routing → Destination addresses**: add `info@dominikhahn.io` and confirm the verification mail. On the Workers Free plan, Email Sending only delivers to verified destination addresses (free of charge).
-3. **Email → Email Sending**: onboard `dominikhahn.io`. Cloudflare adds MX/SPF on `cf-bounce.dominikhahn.io`, DKIM on `cf-bounce._domainkey.dominikhahn.io` and a DMARC record only if none exists. The existing MX records (Google) are not touched.
+3. **Email → Email Sending**: onboard `dominikhahn.io`. Cloudflare adds MX/SPF on `cf-bounce.dominikhahn.io`, DKIM on `cf-bounce._domainkey.dominikhahn.io` and a DMARC record only if none exists. The existing MX records (STRATO, `smtpin.rzone.de`) are not touched.
 4. Deploy (release workflow). Until steps 2–3 are done the form answers "could not be sent, please write by e-mail".
 
 Cloudflare Email Sending is in public beta (since April 2026).
