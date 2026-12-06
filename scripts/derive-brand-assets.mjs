@@ -21,38 +21,28 @@ async function trimmed(file) {
     .toBuffer();
 }
 
-// Horizontal lockups (used in header and footer)
-for (const [input, output] of [
-  ['horizontal-name-light.png', 'logo-horizontal-light.png'],
-  ['horizontal-name-dark.png', 'logo-horizontal-dark.png'],
-  ['horizontal-full-light.png', 'logo-full-light.png'],
-  ['horizontal-full-dark.png', 'logo-full-dark.png'],
-  ['stacked-name-slogan-light.png', 'logo-stacked-light.png'],
-]) {
-  const buf = await trimmed(input);
-  await sharp(buf).png({ compressionLevel: 9 }).toFile(out(output));
-  const meta = await sharp(buf).metadata();
-  console.log(output, `${meta.width}x${meta.height}`);
+// Each supplied lockup exists as a light (dark lettering, for light backgrounds) and a dark
+// (light lettering, for dark backgrounds) variant with a transparent background.
+const lockups = [
+  ['dh-wordmark', 'logo-horizontal'], // header
+  ['dh-brand-full', 'logo-full'], // footer
+  ['dh-brand-stacked', 'logo-stacked'], // about page
+  ['dh-next-level-solutions', 'logo-nls'], // reserve
+  ['dh-symbol', 'symbol'], // mobile header, favicons
+];
+const derived = {};
+for (const [input, output] of lockups) {
+  for (const theme of ['light', 'dark']) {
+    const buf = await trimmed(`${input}-${theme}.png`);
+    await sharp(buf)
+      .png({ compressionLevel: 9 })
+      .toFile(out(`${output}-${theme}.png`));
+    derived[`${output}-${theme}`] = buf;
+    const meta = await sharp(buf).metadata();
+    console.log(`${output}-${theme}.png`, `${meta.width}x${meta.height}`);
+  }
 }
-
-// Symbol (DH monogram + orbit) cropped from the horizontal lockups: everything left of the divider bar.
-async function cropSymbol(input, output, fraction) {
-  const buf = await trimmed(input);
-  const meta = await sharp(buf).metadata();
-  const width = Math.round(meta.width * fraction);
-  const symbol = await sharp(buf)
-    .extract({ left: 0, top: 0, width, height: meta.height })
-    .trim({ background: { r: 0, g: 0, b: 0, alpha: 0 }, threshold: 1 })
-    .png()
-    .toBuffer();
-  await sharp(symbol).png({ compressionLevel: 9 }).toFile(out(output));
-  const m = await sharp(symbol).metadata();
-  console.log(output, `${m.width}x${m.height}`);
-  return symbol;
-}
-
-const symbolLight = await cropSymbol('horizontal-full-light.png', 'symbol-light.png', 0.305);
-await cropSymbol('horizontal-full-dark.png', 'symbol-dark.png', 0.3);
+const symbolLight = derived['symbol-light'];
 
 // Favicons / touch icons: light symbol centered on a white tile so it stays legible on any browser chrome.
 async function iconTile(size, file, padding = 0.12) {
@@ -71,9 +61,7 @@ await iconTile(192, 'icon-192.png');
 await iconTile(512, 'icon-512.png');
 
 // Default Open Graph image (1200x630): dark brand surface with the full dark lockup centered.
-const ogLogo = await sharp(await trimmed('horizontal-full-dark.png'))
-  .resize(980, 440, { fit: 'inside' })
-  .toBuffer();
+const ogLogo = await sharp(derived['logo-full-dark']).resize(980, 440, { fit: 'inside' }).toBuffer();
 await sharp({ create: { width: 1200, height: 630, channels: 4, background: '#05090F' } })
   .composite([{ input: ogLogo, gravity: 'center' }])
   .png({ compressionLevel: 9 })

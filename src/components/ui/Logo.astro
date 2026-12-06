@@ -11,9 +11,13 @@ import fullLight from '~/assets/brand/logo-full-light.png';
 import fullDark from '~/assets/brand/logo-full-dark.png';
 import symbolLight from '~/assets/brand/symbol-light.png';
 import symbolDark from '~/assets/brand/symbol-dark.png';
+import stackedLight from '~/assets/brand/logo-stacked-light.png';
+import stackedDark from '~/assets/brand/logo-stacked-dark.png';
+import nlsLight from '~/assets/brand/logo-nls-light.png';
+import nlsDark from '~/assets/brand/logo-nls-dark.png';
 
 export interface Props {
-  variant?: 'horizontal' | 'full' | 'symbol';
+  variant?: 'horizontal' | 'full' | 'stacked' | 'nls' | 'symbol';
   /** Rendered height in CSS pixels. */
   height?: number;
   alt?: string;
@@ -31,6 +35,8 @@ const {
 const sources = {
   horizontal: { light: horizontalLight, dark: horizontalDark },
   full: { light: fullLight, dark: fullDark },
+  stacked: { light: stackedLight, dark: stackedDark },
+  nls: { light: nlsLight, dark: nlsDark },
   symbol: { light: symbolLight, dark: symbolDark },
 }[variant];
 

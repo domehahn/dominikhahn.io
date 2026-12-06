@@ -4,25 +4,26 @@
 
 The supplied DH logos are authoritative. Originals are stored unmodified in `assets/brand/originals/`. `pnpm brand:derive` (`scripts/derive-brand-assets.mjs`) produces web assets using **lossless operations only** — trimming transparent margins, cropping and resizing. Colors, shapes and proportions are never changed. Derived files are committed; Astro then generates AVIF/WebP/PNG at the needed sizes.
 
-| Supplied file name                                                                                         | Stored as (`assets/brand/originals/`)                                                                   | Used for                                                  |
-| ---------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- | --------------------------------------------------------- |
-| Dominik Hahn Agentic Consulting Logo-3.png                                                                 | `horizontal-name-light.png` → `src/assets/brand/logo-horizontal-light.png`                              | Header, light theme                                       |
-| Modernes DH-Logo mit Orbitbogen-4.png                                                                      | `horizontal-name-dark.png` → `logo-horizontal-dark.png`                                                 | Header, dark theme                                        |
-| Modernes DH-Logo mit Orbit-Swooshes-1.png                                                                  | `horizontal-full-light.png` → `logo-full-light.png`, `symbol-light.png` (crop)                          | Footer (light), mobile header symbol, favicons            |
-| Futuristisches Dominik-Hahn-Branding-2.png                                                                 | `horizontal-full-dark.png` → `logo-full-dark.png`, `symbol-dark.png` (crop), `public/og-default.png`    | Footer (dark), mobile header symbol, social preview image |
-| DH Next Level Solutions Logo-5.png / Logo-6.png                                                            | `horizontal-nls-light.png` / `horizontal-nls-dark.png`                                                  | Reserve (not used yet)                                    |
-| Modernes DH-Consulting-Logo in Cyan-2.png                                                                  | `stacked-name-slogan-light.png`                                                                         | Reserve (print / large formats)                           |
-| DH Agentic Consulting Logo.png                                                                             | `stacked-slogan-light.png`                                                                              | Reserve                                                   |
-| Modernes DH-Logo mit Orbit-Swooshs-1.png                                                                   | `symbol-light.png`                                                                                      | Not used — visibly jagged raster edges                    |
-| Neon-DH-Logo mit Agentic Consulting.png, unnamed upload (`2bb3c746…`), Neon-DH-Logo mit Orbit-Swoosh-2.png | `stacked-slogan-dark-glow-bg.png`, `stacked-name-slogan-dark-texture-bg.png`, `symbol-dark-glow-bg.png` | Not used — background/glow is baked into the image        |
+Every lockup was supplied as a matched pair with a transparent background: `-light` (navy lettering, for the light theme) and `-dark` (white lettering, for the dark theme). Supplied 2026-12-06; they replace the earlier logo set.
+
+| Supplied file (`assets/brand/originals/`)  | Derived (`src/assets/brand/`)      | Used for                                                    |
+| ------------------------------------------ | ---------------------------------- | ----------------------------------------------------------- |
+| `dh-wordmark-{light,dark}.png`             | `logo-horizontal-{light,dark}.png` | Header (≥ 640 px)                                           |
+| `dh-brand-full-{light,dark}.png`           | `logo-full-{light,dark}.png`       | Footer; dark variant also in `public/og-default.png`        |
+| `dh-brand-stacked-{light,dark}.png`        | `logo-stacked-{light,dark}.png`    | About page (competencies card)                              |
+| `dh-symbol-{light,dark}.png`               | `symbol-{light,dark}.png`          | Mobile header; light variant for favicons and touch icons   |
+| `dh-next-level-solutions-{light,dark}.png` | `logo-nls-{light,dark}.png`        | Reserve (available as `<Logo variant="nls">`, not used yet) |
 
 Both theme variants are rendered; CSS (`.logo-light` / `.logo-dark`) shows the matching one, so switching themes never reloads images.
 
 **Missing assets (documented placeholders):**
 
 - Vector (SVG) versions of the logos — the supplied files are raster PNGs. An SVG master would give sharper rendering at small sizes and smaller files.
-- A dark-mode symbol without background and a dedicated small-size favicon mark (currently cropped from the horizontal lockup).
 - No portrait photo is used; add one only if a real, authorized image is supplied (`src/config/profile.ts › photo`).
+
+## Own products
+
+SQUORA is an independent app with its own brand and website. It is shown with its own name only, never with DH logos. Projects with `poweredByDh: true` (owner-confirmed) carry the text line "Powered by DH Agentic Consulting" on the home spotlight, the project page and in the footer.
 
 ## Design tokens
 
