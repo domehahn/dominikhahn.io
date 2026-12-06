@@ -12,6 +12,7 @@ import { findTranslation, projectUrl, type Project } from '~/lib/content';
 import { formatDate, localizePath, otherLocale } from '~/i18n/routing';
 import { useTranslations } from '~/i18n/ui';
 import { breadcrumbSchema } from '~/lib/seo';
+import { site } from '~/config/site';
 
 export interface Props {
   project: Project;
@@ -89,8 +90,15 @@ const entity =
             <div class="mt-6 flex flex-wrap items-center gap-2">
               <StatusBadge status={data.status} lang={lang} />
               {data.version && <span class="chip">v{data.version}</span>}
-              {data.independentBrand && <span class="chip">{t('projects.separateBrand')}</span>}
+              {data.independentBrand && (
+                <span class="chip">{data.poweredByDh ? t('projects.independentApp') : t('projects.separateBrand')}</span>
+              )}
             </div>
+            {data.poweredByDh && (
+              <p class="mt-4 font-mono text-xs tracking-[0.14em] text-fg-subtle uppercase">
+                {t('projects.poweredBy')} <span class="text-accent">{site.business}</span>
+              </p>
+            )}
             {links.length > 0 && (
               <div class="mt-8 flex flex-wrap gap-3">
                 {links.map((l, i) => (

@@ -70,6 +70,8 @@ const projects = defineCollection({
           .optional(),
         /** Products with their own corporate identity (e.g. SQUORA) are shown without DH branding. */
         independentBrand: z.boolean().default(false),
+        /** Owner-confirmed: the product is built and powered by DH Agentic Consulting (shown as text only, no DH logo). */
+        poweredByDh: z.boolean().default(false),
         draft: z.boolean(),
         language,
         translationKey: z.string().optional(),

@@ -154,8 +154,13 @@ const copy =
           <p class="mt-5 max-w-xl text-lg leading-relaxed text-fg-muted">{spotlight.data.summary ?? spotlight.data.description}</p>
           <div class="mt-6 flex flex-wrap items-center gap-3">
             <StatusBadge status={spotlight.data.status} lang={lang} />
-            <span class="chip">{t('projects.separateBrand')}</span>
+            <span class="chip">{spotlight.data.poweredByDh ? t('projects.independentApp') : t('projects.separateBrand')}</span>
           </div>
+          {spotlight.data.poweredByDh && (
+            <p class="mt-4 font-mono text-xs tracking-[0.14em] text-fg-subtle uppercase">
+              {t('projects.poweredBy')} <span class="text-accent">{site.business}</span>
+            </p>
+          )}
           <div class="mt-8 flex flex-wrap gap-3">
             <a href={projectUrl(spotlight)} class="btn btn-primary">
               {t('cta.learnMore')}

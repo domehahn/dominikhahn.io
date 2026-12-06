@@ -2,6 +2,7 @@
 import { ArrowRight } from '@lucide/astro';
 import BaseLayout from '~/layouts/BaseLayout.astro';
 import PageHeader from '~/components/ui/PageHeader.astro';
+import Logo from '~/components/ui/Logo.astro';
 import ProjectCard from '~/components/projects/ProjectCard.astro';
 import { basisLabels, profile } from '~/config/profile';
 import type { Locale } from '~/config/site';
@@ -159,6 +160,9 @@ const origin = (Astro.site ?? new URL('https://dominikhahn.io')).origin;
 
     <aside class="lg:sticky lg:top-24 lg:self-start" aria-labelledby="competencies">
       <div class="card p-6">
+        <div class="mb-6 flex justify-center border-b border-line pb-6">
+          <Logo variant="stacked" height={120} alt="Dominik Hahn · Agentic Consulting · Next Level Solutions" loading="lazy" />
+        </div>
         <h2 id="competencies" class="font-display text-lg font-semibold">
           {h.competencies}
         </h2>
