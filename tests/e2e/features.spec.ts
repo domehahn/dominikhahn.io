@@ -1,4 +1,5 @@
 import { test, expect } from './fixtures';
+import { CONTACT_FORM_ENABLED } from '../../worker/contact';
 
 test.describe('success stories', () => {
   test('filters stories and syncs the URL', async ({ page }) => {
@@ -113,7 +114,20 @@ test.describe('security headers', () => {
 });
 
 test.describe('contact form', () => {
+  test('is switched off: no form, and the API accepts nothing', async ({ page, request, baseURL }) => {
+    test.skip(CONTACT_FORM_ENABLED, 'contact form is enabled');
+    await page.goto('/contact');
+    await expect(page.locator('[data-contact-form]')).toHaveCount(0);
+    await expect(page.getByRole('main').getByRole('link', { name: 'E-Mail schreiben' })).toBeVisible();
+    const res = await request.post('/api/contact', {
+      form: { name: 'Erika', email: 'erika@example.org', message: 'x'.repeat(30) },
+      headers: { Origin: baseURL!, Accept: 'application/json' },
+    });
+    expect(res.status()).toBe(503);
+  });
+
   test('validates on the server and sends a message through the Worker', async ({ page, consoleErrors }) => {
+    test.skip(!CONTACT_FORM_ENABLED, 'contact form is switched off');
     await page.goto('/contact');
     const form = page.locator('[data-contact-form]');
     await form.getByLabel('Name').fill('Erika Mustermann');

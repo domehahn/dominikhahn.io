@@ -7,7 +7,7 @@ import { configuredSocial, site, type Locale } from '~/config/site';
 import { localizePath, otherLocale } from '~/i18n/routing';
 import { useTranslations } from '~/i18n/ui';
 import { breadcrumbSchema } from '~/lib/seo';
-import { LIMITS } from '../../worker/contact';
+import { CONTACT_FORM_ENABLED, LIMITS } from '../../worker/contact';
 
 export interface Props {
   lang: Locale;
@@ -22,9 +22,13 @@ const origin = (Astro.site ?? new URL('https://dominikhahn.io')).origin;
 const copy =
   lang === 'de'
     ? {
-        desc: 'Kontakt zu Dominik Hahn · DH Agentic Consulting — per Kontaktformular oder E-Mail, ohne Tracking.',
+        desc: CONTACT_FORM_ENABLED
+          ? 'Kontakt zu Dominik Hahn · DH Agentic Consulting — per Kontaktformular oder E-Mail, ohne Tracking.'
+          : 'Kontakt zu Dominik Hahn · DH Agentic Consulting — per E-Mail, ohne Tracking.',
         intro:
-          'Schreiben Sie mir über das Formular oder per E-Mail. Beschreiben Sie kurz Ihr Vorhaben, den zeitlichen Rahmen und was Sie sich von einer Zusammenarbeit erwarten.',
+          (CONTACT_FORM_ENABLED ? 'Schreiben Sie mir über das Formular oder per E-Mail.' : 'Schreiben Sie mir per E-Mail.') +
+          ' Beschreiben Sie kurz Ihr Vorhaben, den zeitlichen Rahmen und was Sie sich von einer Zusammenarbeit erwarten.',
+        formDisabled: 'Das Kontaktformular ist derzeit nicht verfügbar. Bitte schreiben Sie mir direkt per E-Mail.',
         formTitle: 'Nachricht senden',
         name: 'Name',
         emailField: 'E-Mail-Adresse',
@@ -61,15 +65,21 @@ const copy =
         ],
         privacyTitle: 'Datenschutz',
         privacy:
-          'Ihre Nachricht wird ausschließlich zur Bearbeitung Ihrer Anfrage verwendet und per E-Mail an mich zugestellt; das Formular speichert nichts. Diese Website setzt keine Tracking-Cookies und keine Analyse-Werkzeuge ein.',
+          'Ihre Nachricht wird ausschließlich zur Bearbeitung Ihrer Anfrage verwendet und per E-Mail an mich zugestellt' +
+          (CONTACT_FORM_ENABLED ? '; das Formular speichert nichts' : '') +
+          '. Diese Website setzt keine Tracking-Cookies und keine Analyse-Werkzeuge ein.',
         privacyLink: 'Datenschutzerklärung',
         profiles: 'Profile',
         response: 'Ich antworte in der Regel persönlich und so zeitnah wie möglich.',
       }
     : {
-        desc: 'Contact Dominik Hahn · DH Agentic Consulting — via contact form or e-mail, without tracking.',
+        desc: CONTACT_FORM_ENABLED
+          ? 'Contact Dominik Hahn · DH Agentic Consulting — via contact form or e-mail, without tracking.'
+          : 'Contact Dominik Hahn · DH Agentic Consulting — via e-mail, without tracking.',
         intro:
-          'Write to me using the form or by e-mail. Briefly describe your project, the time frame and what you expect from working together.',
+          (CONTACT_FORM_ENABLED ? 'Write to me using the form or by e-mail.' : 'Write to me by e-mail.') +
+          ' Briefly describe your project, the time frame and what you expect from working together.',
+        formDisabled: 'The contact form is currently unavailable. Please write to me directly by e-mail.',
         formTitle: 'Send a message',
         name: 'Name',
         emailField: 'E-mail address',
@@ -106,7 +116,9 @@ const copy =
         ],
         privacyTitle: 'Privacy',
         privacy:
-          'Your message is used solely to handle your request and is delivered to me by e-mail; the form stores nothing. This website uses no tracking cookies and no analytics tools.',
+          'Your message is used solely to handle your request and is delivered to me by e-mail' +
+          (CONTACT_FORM_ENABLED ? '; the form stores nothing' : '') +
+          '. This website uses no tracking cookies and no analytics tools.',
         privacyLink: 'Privacy policy (German)',
         profiles: 'Profiles',
         response: 'I usually reply personally and as soon as possible.',
@@ -128,144 +140,158 @@ const copy =
         class="inline-flex size-11 items-center justify-center rounded-lg border border-line bg-bg-subtle text-accent"
         aria-hidden="true"
       >
-        <Send size={22} />
+        {CONTACT_FORM_ENABLED ? <Send size={22} /> : <Mail size={22} />}
       </span>
       <h2 id="form-heading" class="mt-6 font-display text-2xl font-semibold">
-        {copy.formTitle}
+        {CONTACT_FORM_ENABLED ? copy.formTitle : copy.email}
       </h2>
 
-      <form
-        class="mt-6 grid gap-5"
-        action="/api/contact"
-        method="post"
-        data-contact-form
-        data-status-sent={copy.status.sent}
-        data-status-invalid={copy.status.invalid}
-        data-status-rate-limited={copy.status.rate_limited}
-        data-status-failed={copy.status.failed}
-        data-sending={copy.sending}
-      >
-        <input type="hidden" name="lang" value={lang} />
-        <input type="hidden" name="started" value="" data-contact-started />
+      {CONTACT_FORM_ENABLED ? (
+        <form
+          class="mt-6 grid gap-5"
+          action="/api/contact"
+          method="post"
+          data-contact-form
+          data-status-sent={copy.status.sent}
+          data-status-invalid={copy.status.invalid}
+          data-status-rate-limited={copy.status.rate_limited}
+          data-status-failed={copy.status.failed}
+          data-sending={copy.sending}
+        >
+          <input type="hidden" name="lang" value={lang} />
+          <input type="hidden" name="started" value="" data-contact-started />
 
-        <div
-          class="rounded-lg border border-line bg-bg-subtle p-4 text-sm"
-          role="status"
-          aria-live="polite"
-          tabindex="-1"
-          hidden
-          data-contact-status
-        ></div>
+          <div
+            class="rounded-lg border border-line bg-bg-subtle p-4 text-sm"
+            role="status"
+            aria-live="polite"
+            tabindex="-1"
+            hidden
+            data-contact-status
+          ></div>
 
-        <div class="grid gap-5 sm:grid-cols-2">
+          <div class="grid gap-5 sm:grid-cols-2">
+            <div>
+              <label for="contact-name" class="field-label">
+                {copy.name}{' '}
+                <span class="text-fg-muted" aria-hidden="true">
+                  *
+                </span>
+              </label>
+              <input
+                id="contact-name"
+                name="name"
+                type="text"
+                class="field-input"
+                autocomplete="name"
+                required
+                minlength="2"
+                maxlength={LIMITS.name}
+                aria-describedby="contact-name-error"
+              />
+              <p id="contact-name-error" class="field-error" hidden data-error-for="name">
+                {copy.errors.name}
+              </p>
+            </div>
+            <div>
+              <label for="contact-email" class="field-label">
+                {copy.emailField}{' '}
+                <span class="text-fg-muted" aria-hidden="true">
+                  *
+                </span>
+              </label>
+              <input
+                id="contact-email"
+                name="email"
+                type="email"
+                class="field-input"
+                autocomplete="email"
+                required
+                maxlength={LIMITS.email}
+                aria-describedby="contact-email-error"
+              />
+              <p id="contact-email-error" class="field-error" hidden data-error-for="email">
+                {copy.errors.email}
+              </p>
+            </div>
+          </div>
+
           <div>
-            <label for="contact-name" class="field-label">
-              {copy.name}{' '}
-              <span class="text-fg-muted" aria-hidden="true">
-                *
-              </span>
+            <label for="contact-company" class="field-label">
+              {copy.company} <span class="font-normal text-fg-muted">({copy.optional})</span>
             </label>
             <input
-              id="contact-name"
-              name="name"
+              id="contact-company"
+              name="company"
               type="text"
               class="field-input"
-              autocomplete="name"
-              required
-              minlength="2"
-              maxlength={LIMITS.name}
-              aria-describedby="contact-name-error"
+              autocomplete="organization"
+              maxlength={LIMITS.company}
+              aria-describedby="contact-company-error"
             />
-            <p id="contact-name-error" class="field-error" hidden data-error-for="name">
-              {copy.errors.name}
+            <p id="contact-company-error" class="field-error" hidden data-error-for="company">
+              {copy.errors.company}
             </p>
           </div>
+
           <div>
-            <label for="contact-email" class="field-label">
-              {copy.emailField}{' '}
+            <label for="contact-message" class="field-label">
+              {copy.message}{' '}
               <span class="text-fg-muted" aria-hidden="true">
                 *
               </span>
             </label>
-            <input
-              id="contact-email"
-              name="email"
-              type="email"
-              class="field-input"
-              autocomplete="email"
+            <textarea
+              id="contact-message"
+              name="message"
+              class="field-input min-h-48 resize-y"
+              rows="7"
               required
-              maxlength={LIMITS.email}
-              aria-describedby="contact-email-error"
-            />
-            <p id="contact-email-error" class="field-error" hidden data-error-for="email">
-              {copy.errors.email}
+              minlength={LIMITS.minMessage}
+              maxlength={LIMITS.message}
+              aria-describedby="contact-message-hint contact-message-error"
+            ></textarea>
+            <p id="contact-message-hint" class="mt-1.5 text-sm text-fg-muted">
+              {copy.messageHint}
+            </p>
+            <p id="contact-message-error" class="field-error" hidden data-error-for="message">
+              {copy.errors.message}
             </p>
           </div>
-        </div>
 
-        <div>
-          <label for="contact-company" class="field-label">
-            {copy.company} <span class="font-normal text-fg-muted">({copy.optional})</span>
-          </label>
-          <input
-            id="contact-company"
-            name="company"
-            type="text"
-            class="field-input"
-            autocomplete="organization"
-            maxlength={LIMITS.company}
-            aria-describedby="contact-company-error"
-          />
-          <p id="contact-company-error" class="field-error" hidden data-error-for="company">
-            {copy.errors.company}
+          {/* Honeypot: invisible to people and assistive technology, filled in by many bots. */}
+          <div class="sr-only" aria-hidden="true">
+            <label for="contact-website">{copy.honeypot}</label>
+            <input id="contact-website" name="website" type="text" tabindex="-1" autocomplete="off" />
+          </div>
+
+          <p class="text-sm text-fg-muted">
+            {copy.notice}{' '}
+            <a href="/datenschutz#kontaktformular" hreflang="de" class="link">
+              {copy.noticeLink}
+            </a>
           </p>
-        </div>
 
-        <div>
-          <label for="contact-message" class="field-label">
-            {copy.message}{' '}
-            <span class="text-fg-muted" aria-hidden="true">
-              *
-            </span>
-          </label>
-          <textarea
-            id="contact-message"
-            name="message"
-            class="field-input min-h-48 resize-y"
-            rows="7"
-            required
-            minlength={LIMITS.minMessage}
-            maxlength={LIMITS.message}
-            aria-describedby="contact-message-hint contact-message-error"
-          ></textarea>
-          <p id="contact-message-hint" class="mt-1.5 text-sm text-fg-muted">
-            {copy.messageHint}
-          </p>
-          <p id="contact-message-error" class="field-error" hidden data-error-for="message">
-            {copy.errors.message}
-          </p>
-        </div>
-
-        {/* Honeypot: invisible to people and assistive technology, filled in by many bots. */}
-        <div class="sr-only" aria-hidden="true">
-          <label for="contact-website">{copy.honeypot}</label>
-          <input id="contact-website" name="website" type="text" tabindex="-1" autocomplete="off" />
-        </div>
-
-        <p class="text-sm text-fg-muted">
-          {copy.notice}{' '}
-          <a href="/datenschutz#kontaktformular" hreflang="de" class="link">
-            {copy.noticeLink}
-          </a>
-        </p>
-
-        <div>
-          <button type="submit" class="btn btn-primary" data-contact-submit>
-            <span data-contact-submit-label>{copy.submit}</span>
-            <Send size={18} aria-hidden="true" />
-          </button>
-        </div>
-      </form>
+          <div>
+            <button type="submit" class="btn btn-primary" data-contact-submit>
+              <span data-contact-submit-label>{copy.submit}</span>
+              <Send size={18} aria-hidden="true" />
+            </button>
+          </div>
+        </form>
+      ) : (
+        <>
+          <p class="mt-4 text-fg-muted">{copy.formDisabled}</p>
+          {site.email && (
+            <>
+              <p class="mt-5 font-mono text-sm break-all text-fg">{site.email}</p>
+              <a href={`mailto:${site.email}`} class="btn btn-primary mt-5">
+                {copy.write}
+              </a>
+            </>
+          )}
+        </>
+      )}
 
       <p class="mt-8 flex items-start gap-2 text-sm text-fg-muted">
         <Clock size={16} aria-hidden="true" class="mt-0.5 shrink-0" />
@@ -284,24 +310,26 @@ const copy =
     </section>
 
     <div class="grid content-start gap-8">
-      <section class="card p-7" aria-labelledby="email-heading">
-        <h2 id="email-heading" class="flex items-center gap-2 font-display text-lg font-semibold">
-          <Mail size={20} aria-hidden="true" class="text-accent" />
-          {copy.email}
-        </h2>
-        {site.email ? (
-          <>
-            <p class="mt-3 font-mono text-sm break-all text-fg">{site.email}</p>
-            <a href={`mailto:${site.email}`} class="btn btn-secondary mt-5">
-              {copy.write}
-            </a>
-          </>
-        ) : (
-          <p class="mt-4">
-            <MissingConfig label={t('config.missing')} hint={copy.missingEmail} />
-          </p>
-        )}
-      </section>
+      {CONTACT_FORM_ENABLED && (
+        <section class="card p-7" aria-labelledby="email-heading">
+          <h2 id="email-heading" class="flex items-center gap-2 font-display text-lg font-semibold">
+            <Mail size={20} aria-hidden="true" class="text-accent" />
+            {copy.email}
+          </h2>
+          {site.email ? (
+            <>
+              <p class="mt-3 font-mono text-sm break-all text-fg">{site.email}</p>
+              <a href={`mailto:${site.email}`} class="btn btn-secondary mt-5">
+                {copy.write}
+              </a>
+            </>
+          ) : (
+            <p class="mt-4">
+              <MissingConfig label={t('config.missing')} hint={copy.missingEmail} />
+            </p>
+          )}
+        </section>
+      )}
       <section class="card p-7" aria-labelledby="privacy-heading">
         <h2 id="privacy-heading" class="flex items-center gap-2 font-display text-lg font-semibold">
           <ShieldCheck size={20} aria-hidden="true" class="text-accent" />

@@ -3,6 +3,13 @@
  * See docs/contact-form.md for the design and SECURITY.md for the threat model.
  */
 
+/**
+ * Master switch for the contact form. `false` removes the form from the contact pages, makes
+ * POST /api/contact answer "unavailable" without reading the submission, and adapts the privacy policy.
+ * Switched off by the owner on 2026-12-17. See docs/contact-form.md.
+ */
+export const CONTACT_FORM_ENABLED: boolean = false;
+
 export const LIMITS = {
   name: 100,
   email: 254,
