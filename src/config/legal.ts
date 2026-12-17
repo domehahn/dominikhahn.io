@@ -94,7 +94,7 @@ export const legal: LegalConfig = {
   reviewed: true,
   // The owner postponed the VAT ID and register questions on 2026-12-04. Answer them before relying on the Impressum.
   deferred: ['hasVatId', 'isRegistered'],
-  privacyLastUpdated: '2026-12-04',
+  privacyLastUpdated: '2026-12-17',
 };
 
 export interface LegalIssue {

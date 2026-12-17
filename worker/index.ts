@@ -3,7 +3,7 @@
  * Only /api/* reaches this code (`assets.run_worker_first` in wrangler.jsonc); everything else is served
  * by the asset layer exactly as before. Justification and threat model: docs/contact-form.md, SECURITY.md.
  */
-import { buildMail, isSameOrigin, LIMITS, parseSubmission, statusPath, wantsJson, type Lang } from './contact';
+import { buildMail, CONTACT_FORM_ENABLED, isSameOrigin, LIMITS, parseSubmission, statusPath, wantsJson, type Lang } from './contact';
 
 /** Minimal binding types (avoids pulling @cloudflare/workers-types into the Astro type check). */
 interface Fetcher {
@@ -74,6 +74,8 @@ async function handleContact(request: Request, env: Env): Promise<Response> {
     return new Response('Method Not Allowed', { status: 405, headers: { ...SECURITY_HEADERS, Allow: 'POST' } });
   }
   if (!isSameOrigin(request)) return respond(request, 'de', 'forbidden');
+  // Switched off: answer before the body is read, so no submitted data is processed.
+  if (!CONTACT_FORM_ENABLED) return respond(request, 'de', 'unavailable');
 
   const type = request.headers.get('Content-Type') ?? '';
   if (!type.startsWith('application/x-www-form-urlencoded') && !type.startsWith('multipart/form-data')) {

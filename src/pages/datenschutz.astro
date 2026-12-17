@@ -4,14 +4,20 @@ import Address from '~/components/legal/Address.astro';
 import MissingConfig from '~/components/ui/MissingConfig.astro';
 import { legal } from '~/config/legal';
 import { site } from '~/config/site';
+import { CONTACT_FORM_ENABLED } from '../../worker/contact';
 const updated = new Intl.DateTimeFormat('de-DE', { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(legal.privacyLastUpdated));
 const contactEmail = legal.privacyEmail ?? legal.email;
 const authority = legal.supervisoryAuthority;
+const architectureNote = CONTACT_FORM_ENABLED
+  ? 'Diese Website ist als statische Website umgesetzt; lediglich Nachrichten aus dem Kontaktformular werden serverseitig verarbeitet (siehe Abschnitt 9).'
+  : 'Diese Website ist als statische Website umgesetzt.';
+const cloudflarePurposes = CONTACT_FORM_ENABLED ? '(Hosting, Kontaktformular und Zustellung der Formular-E-Mails)' : '(Hosting)';
+const cloudflareServices = CONTACT_FORM_ENABLED ? 'Cloudflare-Dienste (einschließlich Kontaktformular)' : 'Cloudflare-Dienste';
 ---
 
 <LegalLayout
   title="Datenschutzerklärung"
-  description="Datenschutzerklärung von dominikhahn.io: keine Cookies, kein Tracking, Auslieferung und Kontaktformular über Cloudflare."
+  description={`Datenschutzerklärung von dominikhahn.io: keine Cookies, kein Tracking, Auslieferung${CONTACT_FORM_ENABLED ? ' und Kontaktformular' : ''} über Cloudflare.`}
 >
   <p>
     <strong>Stand: {updated}</strong>
@@ -34,8 +40,7 @@ const authority = legal.supervisoryAuthority;
   </p>
   <p>
     Ich verarbeite personenbezogene Daten nur, soweit dies zur Bereitstellung und Absicherung dieser Website, zur Bearbeitung von Anfragen
-    oder zur Erfüllung gesetzlicher Pflichten erforderlich ist. Diese Website ist als statische Website umgesetzt; lediglich Nachrichten aus
-    dem Kontaktformular werden serverseitig verarbeitet (siehe Abschnitt 9). Sie verwendet keine Cookies, keine Analyse- oder
+    oder zur Erfüllung gesetzlicher Pflichten erforderlich ist. {architectureNote} Sie verwendet keine Cookies, keine Analyse- oder
     Tracking-Werkzeuge und keine Werbenetzwerke. Schriftarten werden lokal von dieser Website ausgeliefert; es werden keine Inhalte von
     Drittanbietern eingebunden, die beim Seitenaufruf Daten an Dritte übertragen.
   </p>
@@ -182,38 +187,47 @@ const authority = legal.supervisoryAuthority;
   </p>
 
   <h2 id="kontaktformular">9. Kontaktformular</h2>
-  <p>Auf der Kontaktseite können Sie mir über ein Formular eine Nachricht senden. Dabei verarbeite ich folgende Angaben:</p>
-  <ul>
-    <li>Name (Pflichtangabe),</li>
-    <li>E-Mail-Adresse (Pflichtangabe, damit ich Ihnen antworten kann),</li>
-    <li>Unternehmen (freiwillig),</li>
-    <li>Inhalt Ihrer Nachricht (Pflichtangabe),</li>
-    <li>die Sprache der Seite und den Zeitpunkt des Eingangs.</li>
-  </ul>
-  <p>
-    Das Formular wird von einer serverseitigen Funktion (Cloudflare Worker) auf der in Abschnitt 4 genannten Cloudflare-Infrastruktur
-    entgegengenommen. Die Funktion prüft die Angaben und leitet sie über den Dienst Cloudflare Email Service als E-Mail an mein Postfach
-    weiter. Die Nachricht wird dabei nicht in einer Datenbank gespeichert; die Funktion protokolliert keine Inhalte. Eine automatische Kopie
-    an Sie wird nicht versendet. Nach der Zustellung gelten für die E-Mail die Angaben in Abschnitt 8.
-  </p>
-  <p>
-    Zum Schutz vor Missbrauch und Spam wird Ihre IP-Adresse kurzzeitig als Zählschlüssel für eine Begrenzung der Anfragen (Rate Limiting)
-    verwendet; die Zähler verfallen nach etwa einer Minute, und die IP-Adresse wird weder gespeichert noch an mich übermittelt. Ist
-    JavaScript aktiviert, übermittelt das Formular zusätzlich den Zeitpunkt, zu dem die Seite geladen wurde, um automatisierte Eingaben zu
-    erkennen. Ein für Menschen unsichtbares Feld dient demselben Zweck. Es werden keine Cookies gesetzt und keine externen Dienste wie
-    CAPTCHA-Anbieter eingebunden.
-  </p>
-  <p>
-    Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO, soweit Ihre Anfrage der Anbahnung oder Durchführung eines Vertrags dient, im Übrigen
-    Art. 6 Abs. 1 lit. f DSGVO. Mein berechtigtes Interesse liegt in der Bearbeitung Ihrer Anfrage sowie im Schutz des Formulars vor
-    Missbrauch. Ohne die Pflichtangaben kann ich Ihre Anfrage nicht bearbeiten; alternativ können Sie mir jederzeit direkt per E-Mail
-    schreiben.
-  </p>
-  <p>
-    Cloudflare verarbeitet die Formulardaten bei der Weiterleitung als Auftragsverarbeiter auf Grundlage des in Abschnitt 4 genannten Data
-    Processing Addendum. Die Daten werden gelöscht, sobald Ihre Anfrage abschließend bearbeitet ist und keine gesetzlichen
-    Aufbewahrungspflichten oder berechtigten Gründe für eine weitere Speicherung bestehen.
-  </p>
+  {CONTACT_FORM_ENABLED ? (
+    <>
+      <p>Auf der Kontaktseite können Sie mir über ein Formular eine Nachricht senden. Dabei verarbeite ich folgende Angaben:</p>
+      <ul>
+        <li>Name (Pflichtangabe),</li>
+        <li>E-Mail-Adresse (Pflichtangabe, damit ich Ihnen antworten kann),</li>
+        <li>Unternehmen (freiwillig),</li>
+        <li>Inhalt Ihrer Nachricht (Pflichtangabe),</li>
+        <li>die Sprache der Seite und den Zeitpunkt des Eingangs.</li>
+      </ul>
+      <p>
+        Das Formular wird von einer serverseitigen Funktion (Cloudflare Worker) auf der in Abschnitt 4 genannten Cloudflare-Infrastruktur
+        entgegengenommen. Die Funktion prüft die Angaben und leitet sie über den Dienst Cloudflare Email Service als E-Mail an mein Postfach
+        weiter. Die Nachricht wird dabei nicht in einer Datenbank gespeichert; die Funktion protokolliert keine Inhalte. Eine automatische
+        Kopie an Sie wird nicht versendet. Nach der Zustellung gelten für die E-Mail die Angaben in Abschnitt 8.
+      </p>
+      <p>
+        Zum Schutz vor Missbrauch und Spam wird Ihre IP-Adresse kurzzeitig als Zählschlüssel für eine Begrenzung der Anfragen (Rate
+        Limiting) verwendet; die Zähler verfallen nach etwa einer Minute, und die IP-Adresse wird weder gespeichert noch an mich
+        übermittelt. Ist JavaScript aktiviert, übermittelt das Formular zusätzlich den Zeitpunkt, zu dem die Seite geladen wurde, um
+        automatisierte Eingaben zu erkennen. Ein für Menschen unsichtbares Feld dient demselben Zweck. Es werden keine Cookies gesetzt und
+        keine externen Dienste wie CAPTCHA-Anbieter eingebunden.
+      </p>
+      <p>
+        Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO, soweit Ihre Anfrage der Anbahnung oder Durchführung eines Vertrags dient, im Übrigen
+        Art. 6 Abs. 1 lit. f DSGVO. Mein berechtigtes Interesse liegt in der Bearbeitung Ihrer Anfrage sowie im Schutz des Formulars vor
+        Missbrauch. Ohne die Pflichtangaben kann ich Ihre Anfrage nicht bearbeiten; alternativ können Sie mir jederzeit direkt per E-Mail
+        schreiben.
+      </p>
+      <p>
+        Cloudflare verarbeitet die Formulardaten bei der Weiterleitung als Auftragsverarbeiter auf Grundlage des in Abschnitt 4 genannten
+        Data Processing Addendum. Die Daten werden gelöscht, sobald Ihre Anfrage abschließend bearbeitet ist und keine gesetzlichen
+        Aufbewahrungspflichten oder berechtigten Gründe für eine weitere Speicherung bestehen.
+      </p>
+    </>
+  ) : (
+    <p>
+      Das Kontaktformular auf dieser Website ist derzeit deaktiviert. Über ein Formular werden daher keine Angaben erhoben oder verarbeitet.
+      Sie können mir per E-Mail schreiben; hierfür gelten die Angaben in Abschnitt 8.
+    </p>
+  )}
 
   <h2>10. Externe Links</h2>
   <p>
@@ -232,7 +246,7 @@ const authority = legal.supervisoryAuthority;
     insbesondere:
   </p>
   <ul>
-    <li>Cloudflare und verbundene Cloudflare-Unternehmen (Hosting, Kontaktformular und Zustellung der Formular-E-Mails),</li>
+    <li>Cloudflare und verbundene Cloudflare-Unternehmen {cloudflarePurposes},</li>
     {legal.emailProvider && <li>STRATO (Betrieb des E-Mail-Postfachs),</li>}
     <li>Behörden, Gerichte oder andere öffentliche Stellen, soweit eine gesetzliche Verpflichtung besteht,</li>
     <li>Rechts- und Fachberater, soweit dies zur Wahrung meiner Rechte erforderlich ist.</li>
@@ -241,8 +255,7 @@ const authority = legal.supervisoryAuthority;
   <h2>12. Datenübermittlungen in Drittländer</h2>
   <p>
     Cloudflare ist eine international tätige Unternehmensgruppe mit Hauptsitz in den USA. Im Rahmen der Bereitstellung der
-    Cloudflare-Dienste (einschließlich Kontaktformular) kann eine Verarbeitung personenbezogener Daten außerhalb des Europäischen
-    Wirtschaftsraums stattfinden.
+    {cloudflareServices} kann eine Verarbeitung personenbezogener Daten außerhalb des Europäischen Wirtschaftsraums stattfinden.
   </p>
   <p>
     Cloudflare verfügt über eine Zertifizierung nach dem EU-U.S. Data Privacy Framework. Soweit dieser Angemessenheitsbeschluss nicht

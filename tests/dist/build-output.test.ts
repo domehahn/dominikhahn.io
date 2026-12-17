@@ -8,6 +8,7 @@ import path from 'node:path';
 import { XMLParser } from 'fast-xml-parser';
 import { parse, type HTMLElement } from 'node-html-parser';
 import { beforeAll, describe, expect, it } from 'vitest';
+import { CONTACT_FORM_ENABLED } from '../../worker/contact';
 
 const dist = path.resolve(import.meta.dirname, '../../dist');
 const contentRoot = path.resolve(import.meta.dirname, '../../src/content');
@@ -249,7 +250,17 @@ describe('legal readiness', () => {
 });
 
 describe('contact form', () => {
-  it('posts to the same-origin API with a hidden honeypot and no third-party resources', () => {
+  it.skipIf(CONTACT_FORM_ENABLED)('is absent while switched off, e-mail stays available', () => {
+    for (const route of ['/contact', '/en/contact']) {
+      const page = pages.find((p) => p.route === route);
+      expect(page, route).toBeDefined();
+      expect(page!.html.querySelector('form[data-contact-form]'), route).toBeNull();
+      expect(page!.html.querySelector('main a[href^="mailto:"]'), route).toBeTruthy();
+    }
+    const privacy = pages.find((p) => p.route === '/datenschutz');
+    expect(privacy?.html.querySelector('main')?.text).toContain('derzeit deaktiviert');
+  });
+  it.skipIf(!CONTACT_FORM_ENABLED)('posts to the same-origin API with a hidden honeypot and no third-party resources', () => {
     for (const route of ['/contact', '/en/contact']) {
       const page = pages.find((p) => p.route === route);
       expect(page, route).toBeDefined();

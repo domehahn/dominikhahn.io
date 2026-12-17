@@ -1,6 +1,18 @@
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { buildMail, cleanLine, parseSubmission } from '../../worker/contact';
 import worker, { type Env } from '../../worker/index';
+
+// The endpoint is tested in both switch positions, independent of the current production setting.
+const flag = vi.hoisted(() => ({ enabled: true }));
+vi.mock('../../worker/contact', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../../worker/contact')>()),
+  get CONTACT_FORM_ENABLED() {
+    return flag.enabled;
+  },
+}));
+afterEach(() => {
+  flag.enabled = true;
+});
 
 const NOW = 1_800_000_000_000;
 const ORIGIN = 'https://dominikhahn.io';
@@ -156,6 +168,17 @@ describe('worker /api/contact', () => {
     expect(await res.json()).toEqual({ ok: false, error: 'error', fields: [] });
     expect(JSON.stringify(spy.mock.calls)).not.toContain(valid.message);
     spy.mockRestore();
+  });
+  it('sends nothing while the form is switched off', async () => {
+    flag.enabled = false;
+    const { e, send } = env();
+    const json = await worker.fetch(post(noTiming), e);
+    expect(json.status).toBe(503);
+    expect(await json.json()).toEqual({ ok: false, error: 'unavailable', fields: [] });
+    const classic = await worker.fetch(post(noTiming, { Accept: 'text/html' }), e);
+    expect(classic.status).toBe(303);
+    expect(classic.headers.get('Location')).toBe(`${ORIGIN}/contact/failed?reason=unavailable`);
+    expect(send).not.toHaveBeenCalled();
   });
   it('passes non-API requests to the static assets', async () => {
     const { e } = env();

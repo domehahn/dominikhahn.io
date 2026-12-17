@@ -2,6 +2,17 @@
 
 The contact page (`/contact`, `/en/contact`) has a self-hosted form. It is the only server-side code in this repository.
 
+> **Currently switched off** (owner decision, 2026-12-17).
+
+## On/off switch
+
+`CONTACT_FORM_ENABLED` in `worker/contact.ts` controls everything at once:
+
+- `false`: the contact pages show the e-mail address instead of the form, `POST /api/contact` answers 503 "unavailable" (303 to `/contact/failed` without JavaScript) before reading the body, and the privacy policy states that the form is deactivated.
+- `true`: the form, the endpoint and the full privacy section are back.
+
+After changing it, set `privacyLastUpdated` in `src/config/legal.ts` to the current date and deploy. The tests cover both positions.
+
 ## Why server-side code
 
 A form needs somewhere to deliver messages. Alternatives were rejected:
