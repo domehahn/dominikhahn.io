@@ -31,7 +31,7 @@ export const profile = {
   photo: null as null | { src: string; alt: L },
   /** As published on agenticstack.eu. */
   role: 'Senior DevSecOps Engineer & Software Architect',
-  credentials: ['M.Sc. Computer Science', 'iSAQB CPSA-F'],
+  credentials: ['M.Sc. Computer Science', 'iSAQB CPSA-F', 'DFB C-Lizenz'],
   headline: {
     de: 'Technologie, die trägt — vom Konzept bis zum Betrieb.',
     en: 'Technology that holds up — from concept to operations.',
@@ -41,11 +41,14 @@ export const profile = {
       'Ich bin Dominik Hahn, Senior DevSecOps Engineer und Softwarearchitekt, und arbeite unter der Bezeichnung DH Agentic Consulting als inhabergeführtes Einzelunternehmen in Deutschland.',
       'Mit einem Master of Science in Informatik (Schwerpunkt Anwendungsentwicklung) und einer Zertifizierung in Softwarearchitektur (iSAQB CPSA-F) blicke ich auf mehr als ein Jahrzehnt Software Engineering über den gesamten Lebenszyklus zurück: von klassischer Backend-Entwicklung über Architekturberatung bis zu Cloud-Native-Plattformen und DevSecOps in regulierten Branchen.',
       'Mein Schwerpunkt liegt an der Schnittstelle von moderner Softwareentwicklung, künstlicher Intelligenz und sicheren digitalen Architekturen. Ich entwickle eigene Produkte und Werkzeuge und unterstütze Unternehmen dabei, Technologie pragmatisch und verantwortungsvoll einzusetzen.',
+      // Owner-confirmed 2026-12-23.
+      'Außerhalb der Technik bin ich lizenzierter Fußballtrainer im Kinderfußball und Inhaber der DFB-C-Lizenz. Aus dieser Arbeit im Verein ist SQUORA entstanden, eine eigenständige App für Teams, Vereine und Verbände.',
     ],
     en: [
       'I am Dominik Hahn, a Senior DevSecOps Engineer and software architect, and work as DH Agentic Consulting, an owner-operated individual business based in Germany.',
       'With a Master of Science in Computer Science (focused on application development) and a certification in software architecture (iSAQB CPSA-F), my path in software engineering spans more than a decade across the full lifecycle: from classical backend development to enterprise architecture consulting, cloud-native platforms and DevSecOps in regulated industries.',
       'My focus is the intersection of modern software engineering, artificial intelligence and secure digital architectures. I build my own products and tools and help businesses use technology pragmatically and responsibly.',
+      'Outside of technology, I am a licensed football coach in children’s football and hold the DFB C licence. SQUORA, an independent app for teams, clubs and federations, grew out of this work at club level.',
     ],
   } satisfies Record<Locale, string[]>,
   /** Career path, as published on agenticstack.eu/about. */
