@@ -180,6 +180,19 @@ describe('worker /api/contact', () => {
     expect(classic.headers.get('Location')).toBe(`${ORIGIN}/contact/failed?reason=unavailable`);
     expect(send).not.toHaveBeenCalled();
   });
+  it('maintenance mode answers every path with 503 and serves nothing else', async () => {
+    const { e, send } = env({ MAINTENANCE_MODE: 'true' });
+    for (const p of ['/', '/about', '/impressum', '/robots.txt', '/_astro/x.css']) {
+      const res = await worker.fetch(new Request(`${ORIGIN}${p}`), e);
+      expect(res.status, p).toBe(503);
+      expect(res.headers.get('X-Robots-Tag')).toBe('noindex');
+      expect(await res.text()).toContain('vorübergehend nicht erreichbar');
+    }
+    const api = await worker.fetch(post(noTiming), e);
+    expect(api.status).toBe(503);
+    expect(send).not.toHaveBeenCalled();
+    expect(e.ASSETS.fetch).not.toHaveBeenCalled();
+  });
   it('passes non-API requests to the static assets', async () => {
     const { e } = env();
     expect(await (await worker.fetch(new Request(`${ORIGIN}/about`), e)).text()).toBe('asset');

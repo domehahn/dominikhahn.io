@@ -25,7 +25,7 @@ export default defineConfig({
     { name: 'mobile', use: { ...devices['Pixel 7'], ...(executablePath ? { launchOptions: { executablePath } } : {}) } },
   ],
   webServer: {
-    command: `pnpm exec wrangler dev --port ${port} --ip 127.0.0.1 --log-level warn`,
+    command: `pnpm exec wrangler dev --port ${port} --ip 127.0.0.1 --log-level warn --var MAINTENANCE_MODE:false`,
     url: `http://127.0.0.1:${port}/`,
     reuseExistingServer: !process.env['CI'],
     timeout: 60_000,

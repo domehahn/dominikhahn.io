@@ -3,6 +3,7 @@
  * Only /api/* reaches this code (`assets.run_worker_first` in wrangler.jsonc); everything else is served
  * by the asset layer exactly as before. Justification and threat model: docs/contact-form.md, SECURITY.md.
  */
+import { maintenanceResponse } from './maintenance';
 import { buildMail, CONTACT_FORM_ENABLED, isSameOrigin, LIMITS, parseSubmission, statusPath, wantsJson, type Lang } from './contact';
 
 /** Minimal binding types (avoids pulling @cloudflare/workers-types into the Astro type check). */
@@ -33,6 +34,8 @@ export interface Env {
   CONTACT_TO: string;
   CONTACT_FROM: string;
   SITE_NAME: string;
+  /** "true" takes the whole site offline (503 for every path). See worker/maintenance.ts. */
+  MAINTENANCE_MODE?: string;
 }
 
 type Outcome = 'sent' | 'invalid' | 'spam' | 'rate_limited' | 'forbidden' | 'unavailable' | 'error';
@@ -124,6 +127,7 @@ async function handleContact(request: Request, env: Env): Promise<Response> {
 
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
+    if (env.MAINTENANCE_MODE === 'true') return maintenanceResponse(request);
     const url = new URL(request.url);
     if (url.pathname === '/api/contact') return handleContact(request, env);
     if (url.pathname.startsWith('/api/')) return new Response('Not Found', { status: 404, headers: SECURITY_HEADERS });
