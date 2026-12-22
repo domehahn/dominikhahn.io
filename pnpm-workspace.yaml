@@ -6,3 +6,5 @@ onlyBuiltDependencies:
 overrides:
   # GHSA-37g9-w4hg-h9qr via wrangler > miniflare > ws (dev-only)
   ws@>=8.0.0 <8.23.0: ^8.23.0
+  # GHSA-42h4-gpjh-8xhf, GHSA-67qx-9g9r-35qr via astro > svgo > css-select > domutils (build-time only)
+  domutils@>=1.3.0 <4.1.0: ^4.1.2
