@@ -19,19 +19,24 @@ const products = (await getProjects(lang)).filter((p) => p.data.poweredByDh);
 const icons = { github: GitHubIcon, linkedin: BriefcaseBusiness } as const;
 ---
 
-<footer class="mt-24 border-t border-line bg-bg-subtle">
-  <div class="container-page grid gap-12 py-14 md:grid-cols-[1.4fr_1fr_1fr_1fr] lg:gap-16">
+<footer class="mt-8 border-t border-line">
+  <div class="container-page grid gap-10 py-12 md:grid-cols-[1.5fr_1fr_1fr]">
     <div class="max-w-sm">
-      <Logo variant="full" height={52} alt="Dominik Hahn · Agentic Consulting · Next Level Solutions" loading="lazy" />
-      <p class="mt-5 text-sm leading-relaxed text-fg-muted">
+      <Logo variant="horizontal" height={32} alt="Dominik Hahn · Agentic Consulting" loading="lazy" />
+      <p class="mt-4 text-sm leading-relaxed text-fg-muted">
         {lang === 'de'
-          ? 'Agentic AI, Software Engineering, DevSecOps und digitale Lösungen — inhabergeführt aus Deutschland.'
-          : 'Agentic AI, software engineering, DevSecOps and digital solutions — owner-operated from Germany.'}
+          ? 'Software Engineering, agentische KI und DevSecOps — inhabergeführt aus Deutschland.'
+          : 'Software engineering, agentic AI and DevSecOps — owner-operated from Germany.'}
       </p>
+      {site.email && (
+        <a href={`mailto:${site.email}`} class="mt-4 inline-block text-sm font-medium text-fg hover:text-accent">
+          {site.email}
+        </a>
+      )}
     </div>
 
     <nav aria-label={t('nav.footer')}>
-      <h2 class="eyebrow">{lang === 'de' ? 'Navigation' : 'Navigation'}</h2>
+      <h2 class="eyebrow">Navigation</h2>
       <ul class="mt-4 grid gap-2 text-sm">
         {mainNav.map((item) => (
           <li>
@@ -50,55 +55,55 @@ const icons = { github: GitHubIcon, linkedin: BriefcaseBusiness } as const;
       </ul>
     </nav>
 
-    {products.length > 0 && (
+    <div class="grid content-start gap-8">
+      {products.length > 0 && (
+        <div>
+          <h2 class="eyebrow">{t('footer.products')}</h2>
+          <ul class="mt-4 grid gap-2 text-sm">
+            {products.map((p) => (
+              <li>
+                <a href={projectUrl(p)} class="text-fg-muted hover:text-accent">
+                  {p.data.title}
+                </a>
+                <span class="block text-xs text-fg-subtle">
+                  {t('projects.independentApp')} · {t('projects.poweredBy')} {site.business}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
       <div>
-        <h2 class="eyebrow">{t('footer.products')}</h2>
+        <h2 class="eyebrow">{t('footer.profile')}</h2>
         <ul class="mt-4 grid gap-2 text-sm">
-          {products.map((p) => (
-            <li>
-              <a href={projectUrl(p)} class="text-fg-muted hover:text-accent">
-                {p.data.title}
-              </a>
-              <span class="block text-xs text-fg-subtle">
-                {t('projects.independentApp')} · {t('projects.poweredBy')} {site.business}
-              </span>
-            </li>
-          ))}
+          {configuredSocial
+            .filter((s) => s.id === 'github')
+            .map((s) => {
+              const Icon = icons[s.id as keyof typeof icons] ?? ExternalLink;
+              return (
+                <li>
+                  <a
+                    href={s.url}
+                    rel="me noopener noreferrer"
+                    target="_blank"
+                    class="inline-flex items-center gap-2 text-fg-muted hover:text-accent"
+                  >
+                    <Icon size={16} aria-hidden="true" />
+                    {s.label}
+                    <span class="sr-only">{t('common.externalLink')}</span>
+                  </a>
+                </li>
+              );
+            })}
         </ul>
       </div>
-    )}
-
-    <div>
-      <h2 class="eyebrow">{t('footer.profile')}</h2>
-      <ul class="mt-4 grid gap-2 text-sm">
-        {configuredSocial
-          .filter((s) => s.id === 'github')
-          .map((s) => {
-            const Icon = icons[s.id as keyof typeof icons] ?? ExternalLink;
-            return (
-              <li>
-                <a
-                  href={s.url}
-                  rel="me noopener noreferrer"
-                  target="_blank"
-                  class="inline-flex items-center gap-2 text-fg-muted hover:text-accent"
-                >
-                  <Icon size={16} aria-hidden="true" />
-                  {s.label}
-                  <span class="sr-only">{t('common.externalLink')}</span>
-                </a>
-              </li>
-            );
-          })}
-      </ul>
     </div>
   </div>
 
   <div class="border-t border-line">
-    <div class="container-page flex flex-col gap-4 py-6 text-sm text-fg-muted md:flex-row md:items-center md:justify-between">
+    <div class="container-page flex flex-col gap-3 py-6 text-sm text-fg-subtle md:flex-row md:items-center md:justify-between">
       <p>
-        © {year}
-        {site.owner} · {site.business}. <span class="font-mono text-xs tracking-[0.14em] text-accent uppercase">{site.slogan}</span>
+        © {year} {site.owner} · {site.business}
       </p>
       <nav aria-label={t('nav.legal')}>
         <ul class="flex gap-5">

@@ -62,7 +62,7 @@ await iconTile(512, 'icon-512.png');
 
 // Default Open Graph image (1200x630): dark brand surface with the full dark lockup centered.
 const ogLogo = await sharp(derived['logo-full-dark']).resize(980, 440, { fit: 'inside' }).toBuffer();
-await sharp({ create: { width: 1200, height: 630, channels: 4, background: '#05090F' } })
+await sharp({ create: { width: 1200, height: 630, channels: 4, background: '#0C0E11' } })
   .composite([{ input: ogLogo, gravity: 'center' }])
   .png({ compressionLevel: 9 })
   .toFile(pub('og-default.png'));

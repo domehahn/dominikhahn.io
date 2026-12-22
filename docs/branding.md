@@ -29,28 +29,27 @@ SQUORA is an independent app with its own brand and website. It is shown with it
 
 All colors are semantic CSS variables in `src/styles/tokens.css`, exposed to Tailwind in `src/styles/global.css` (`bg-bg`, `bg-bg-subtle`, `bg-surface`, `text-fg`, `text-fg-muted`, `text-fg-subtle`, `border-line`, `text-accent`, `bg-accent`, `text-on-accent`, …). Components never use raw hex values.
 
-| Token              | Light     | Dark      | Notes                                                                            |
-| ------------------ | --------- | --------- | -------------------------------------------------------------------------------- |
-| `--bg`             | `#FFFFFF` | `#05090F` |                                                                                  |
-| `--bg-subtle`      | `#F5F8FC` | `#0B1420` |                                                                                  |
-| `--surface-raised` | `#F5F8FC` | `#101C29` |                                                                                  |
-| `--fg`             | `#0B1420` | `#F8FAFC` | 18.5:1 / 19.1:1                                                                  |
-| `--fg-muted`       | `#475569` | `#A6B5C5` | 7.6:1 / 9.5:1                                                                    |
-| `--fg-subtle`      | `#5B6B7B` | `#7A8A9A` | 5.5:1 / 5.6:1                                                                    |
-| `--line`           | `#DCE5EE` | `#243443` | decorative borders                                                               |
-| `--accent`         | `#00748A` | `#00D9F5` | accessible darker cyan for light mode: 5.4:1 on white; brand cyan 11.6:1 on dark |
-| `--accent-2`       | `#0063D1` | `#0095FF` | brand blue                                                                       |
-| `--on-accent`      | `#FFFFFF` | `#05090F` | text on accent buttons                                                           |
+| Token              | Light     | Dark      | Notes                                                   |
+| ------------------ | --------- | --------- | ------------------------------------------------------- |
+| `--bg`             | `#FFFFFF` | `#0C0E11` | neutral, no blue tint                                   |
+| `--bg-subtle`      | `#F6F7F8` | `#14171B` |                                                         |
+| `--surface-raised` | `#F6F7F8` | `#1A1E23` |                                                         |
+| `--fg`             | `#111316` | `#F2F4F6` |                                                         |
+| `--fg-muted`       | `#4B5260` | `#A7ADB6` |                                                         |
+| `--fg-subtle`      | `#5F6672` | `#8A919B` |                                                         |
+| `--line`           | `#E6E8EB` | `#262A30` | decorative borders                                      |
+| `--accent`         | `#00727F` | `#5FD4D4` | teal from the DH logo swoosh, darkened/lightened for AA |
+| `--on-accent`      | `#FFFFFF` | `#0C0E11` | text on accent buttons                                  |
 
-The dark palette follows the brief exactly; light-mode cyan/blue were darkened from the light logo variants (`#00A8A8` teal, `#0080F8` blue) to reach WCAG AA for text. Contrast is asserted in `tests/unit/contrast.test.ts` and checked by axe-core on rendered pages in both themes.
+Redesign 2026-12: a calm, neutral palette with one accent; the logo teal (`#00A8A8`) is adjusted per theme to reach WCAG AA for text. Contrast is asserted in `tests/unit/contrast.test.ts` and checked by axe-core on rendered pages in both themes.
 
 ## Typography
 
-Self-hosted variable fonts (Fontsource): **Space Grotesk** (headings — geometric, technical), **Inter** (body), **JetBrains Mono** (code, labels, metadata).
+Self-hosted variable fonts (Fontsource): **Inter** for headings and body (tight tracking on headings), **JetBrains Mono** for code and small metadata only.
 
 ## Visual language
 
-Subtle technical grid backgrounds (masked), thin borders, generous whitespace, cyan used sparingly for emphasis, an SVG architecture diagram (orchestrator, agents, MCP, policy, CI/CD, GitOps) instead of stock imagery. Motion is limited to a slow dash animation in the hero diagram and is removed under `prefers-reduced-motion`.
+Simple freelancer-site style: one calm column, generous whitespace, thin dividers instead of boxes, few cards, pill-shaped buttons, one accent colour used sparingly. No background grids, glows or decorative diagrams on pages.
 
 ## Themes
 

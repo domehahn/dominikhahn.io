@@ -14,10 +14,6 @@ const { lang, eyebrow, title, description, crumbs } = Astro.props;
 ---
 
 <section class="relative overflow-hidden border-b border-line">
-  <div
-    class="tech-grid pointer-events-none absolute inset-0 [mask-image:linear-gradient(to_bottom,black,transparent)]"
-    aria-hidden="true"
-  ></div>
   <div class="container-page relative pt-10 pb-14 sm:pt-14 sm:pb-16">
     {crumbs && crumbs.length > 1 && <Breadcrumbs crumbs={crumbs} lang={lang} />}
     <div class="mt-8 max-w-3xl">

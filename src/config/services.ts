@@ -17,7 +17,7 @@ export interface ServiceArea {
   approach: Record<Locale, { title: string; text: string }[]>;
 }
 
-const approachDe = [
+export const approachDe = [
   { title: 'Verstehen', text: 'Ausgangslage, Ziele, Rahmenbedingungen und bestehende Systeme klären — bevor Technologie gewählt wird.' },
   {
     title: 'Entwerfen',
@@ -26,7 +26,7 @@ const approachDe = [
   { title: 'Umsetzen', text: 'In kleinen, überprüfbaren Schritten bauen — mit Tests, Code Review und automatisierten Pipelines.' },
   { title: 'Übergeben', text: 'Dokumentation und Wissenstransfer, damit Lösungen ohne Abhängigkeit weiterbetrieben werden können.' },
 ];
-const approachEn = [
+export const approachEn = [
   { title: 'Understand', text: 'Clarify the starting point, goals, constraints and existing systems — before choosing technology.' },
   {
     title: 'Design',

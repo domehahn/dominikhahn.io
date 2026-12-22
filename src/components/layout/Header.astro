@@ -19,18 +19,18 @@ const other = otherLocale(lang);
 const langHref = switchHref ?? localizePath('/', other);
 ---
 
-<header class="site-header sticky top-0 z-40 border-b border-line bg-bg/85 backdrop-blur-md supports-[not(backdrop-filter:blur(1px))]:bg-bg">
-  <div class="container-page flex h-16 items-center justify-between gap-4 lg:h-[4.5rem]">
+<header class="site-header sticky top-0 z-40 border-b border-line bg-bg/90 backdrop-blur supports-[not(backdrop-filter:blur(1px))]:bg-bg">
+  <div class="container-page flex h-16 items-center justify-between gap-4">
     <a
       href={localizePath('/', lang)}
       class="-ml-1 shrink-0 rounded-md p-1"
       aria-label={`Dominik Hahn · DH Agentic Consulting — ${t('nav.home')}`}
     >
       <span class="hidden sm:block">
-        <Logo variant="horizontal" height={40} alt="" />
+        <Logo variant="horizontal" height={32} alt="" />
       </span>
       <span class="block sm:hidden">
-        <Logo variant="symbol" height={34} alt="" />
+        <Logo variant="symbol" height={30} alt="" />
       </span>
     </a>
 
@@ -46,10 +46,8 @@ const langHref = switchHref ?? localizePath('/', other);
                 rel={item.external ? 'noopener noreferrer' : undefined}
                 aria-current={active ? 'page' : undefined}
                 class:list={[
-                  'relative rounded-md px-3 py-2 text-[0.9375rem] font-medium transition-colors hover:text-accent',
-                  active
-                    ? 'text-fg after:absolute after:inset-x-3 after:-bottom-[1px] after:h-0.5 after:rounded-full after:bg-accent'
-                    : 'text-fg-muted',
+                  'relative rounded-md px-3 py-2 text-sm font-medium transition-colors hover:text-fg',
+                  active ? 'text-fg after:absolute after:inset-x-3 after:-bottom-[13px] after:h-px after:bg-fg' : 'text-fg-muted',
                 ]}
               >
                 {t(item.key)}
@@ -124,7 +122,7 @@ const langHref = switchHref ?? localizePath('/', other);
                 rel={item.external ? 'noopener noreferrer' : undefined}
                 aria-current={active ? 'page' : undefined}
                 class:list={[
-                  'flex min-h-12 items-center border-b border-line py-3 font-display text-lg font-medium',
+                  'flex min-h-12 items-center border-b border-line py-3 text-lg font-medium',
                   active ? 'text-accent' : 'text-fg',
                 ]}
               >
