@@ -13,14 +13,17 @@
     "not_found_handling": "404-page",
     // /about -> about.html, /about/ -> 301 /about (matches trailingSlash: 'never').
     "html_handling": "auto-trailing-slash",
-    // Only the API reaches the Worker script; static pages never run Worker code.
-    "run_worker_first": ["/api/*"],
+    // Every request runs the Worker first so that maintenance mode (MAINTENANCE_MODE) can take the whole
+    // site offline. With maintenance off the Worker hands everything except /api/* to the asset layer unchanged.
+    "run_worker_first": true,
   },
   // Contact form (docs/contact-form.md). Non-secret configuration only; there are no secrets.
   "vars": {
     "CONTACT_TO": "info@dominikhahn.io",
     "CONTACT_FROM": "kontaktformular@dominikhahn.io",
     "SITE_NAME": "dominikhahn.io",
+    // Owner decision 2026-12-22: site offline for now. "false" + deploy brings it back (worker/maintenance.ts).
+    "MAINTENANCE_MODE": "true",
   },
   // Cloudflare Email Service. Restricted to the owner's verified address and one sender,
   // so the binding can never be abused to mail third parties.

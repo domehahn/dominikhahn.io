@@ -43,6 +43,15 @@ pnpm exec wrangler login      # interactive, once
 pnpm exec wrangler deploy     # uploads dist/ as a new version and activates it
 ```
 
+## Maintenance mode
+
+Takes the whole site offline without touching DNS, the custom domain or any Cloudflare setting.
+
+- `wrangler.jsonc › vars.MAINTENANCE_MODE: "true"` → the Worker answers every path (pages, assets, `/api/*`, `robots.txt`) with `503`, `Retry-After`, `X-Robots-Tag: noindex` and a short neutral notice (`worker/maintenance.ts`). Nothing else is served.
+- `"false"` → normal operation; the Worker hands every request except `/api/*` to the asset layer unchanged.
+- `run_worker_first: true` is required for this; e2e tests run with `--var MAINTENANCE_MODE:false` so they test the normal site through the same Worker.
+- Switching either way takes effect only after `wrangler deploy`. Current state: **on** since 2026-12-22 (owner decision).
+
 ## Preview workflow
 
 - Locally: `pnpm build && pnpm preview` (wrangler dev — real routing, 404 handling and headers).
