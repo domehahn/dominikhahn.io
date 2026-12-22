@@ -6,55 +6,55 @@
 :root {
   /* Light theme */
   --bg: #ffffff;
-  --bg-subtle: #f5f8fc;
+  --bg-subtle: #f6f7f8;
   --surface: #ffffff;
-  --surface-raised: #f5f8fc;
-  --fg: #0b1420;
-  --fg-muted: #475569;
-  --fg-subtle: #5b6b7b;
-  --line: #dce5ee;
-  --line-strong: #b4c3d2;
-  /* Accessible darker brand cyan / blue derived from the light logo variants */
-  --accent: #00748a;
-  --accent-hover: #005f71;
+  --surface-raised: #f6f7f8;
+  --fg: #111316;
+  --fg-muted: #4b5260;
+  --fg-subtle: #5f6672;
+  --line: #e6e8eb;
+  --line-strong: #c9cdd3;
+  /* Accessible teal derived from the DH logo swoosh (#00A8A8) */
+  --accent: #00727f;
+  --accent-hover: #005c66;
   --accent-2: #0063d1;
-  --accent-soft: rgb(0 116 138 / 0.12);
+  --accent-soft: rgb(0 114 127 / 0.1);
   --on-accent: #ffffff;
-  --focus: #0063d1;
+  --focus: #00727f;
   --grid: rgb(11 20 32 / 0.05);
-  --glow: rgb(0 116 138 / 0.08);
+  --glow: transparent;
   --warning: #8a5300;
   --warning-soft: #fff4e0;
   --success: #0f7a3d;
   --danger: #b42318;
-  --code-bg: #f5f8fc;
-  --diagram-stroke: #b4c3d2;
+  --code-bg: #f6f7f8;
+  --diagram-stroke: #c9cdd3;
   --diagram-node: #ffffff;
 }
 
 [data-theme='dark'] {
-  --bg: #05090f;
-  --bg-subtle: #0b1420;
-  --surface: #0b1420;
-  --surface-raised: #101c29;
-  --fg: #f8fafc;
-  --fg-muted: #a6b5c5;
-  --fg-subtle: #7a8a9a;
-  --line: #243443;
-  --line-strong: #345064;
-  --accent: #00d9f5;
-  --accent-hover: #5ce8fa;
+  --bg: #0c0e11;
+  --bg-subtle: #14171b;
+  --surface: #14171b;
+  --surface-raised: #1a1e23;
+  --fg: #f2f4f6;
+  --fg-muted: #a7adb6;
+  --fg-subtle: #8a919b;
+  --line: #262a30;
+  --line-strong: #363b43;
+  --accent: #5fd4d4;
+  --accent-hover: #8be3e3;
   --accent-2: #0095ff;
-  --accent-soft: rgb(0 217 245 / 0.14);
-  --on-accent: #05090f;
-  --focus: #00d9f5;
+  --accent-soft: rgb(95 212 212 / 0.12);
+  --on-accent: #0c0e11;
+  --focus: #5fd4d4;
   --grid: rgb(166 181 197 / 0.06);
-  --glow: rgb(0 217 245 / 0.07);
+  --glow: transparent;
   --warning: #ffb547;
   --warning-soft: rgb(255 181 71 / 0.1);
   --success: #4ade80;
   --danger: #f87171;
-  --code-bg: #0b1420;
-  --diagram-stroke: #345064;
-  --diagram-node: #101c29;
+  --code-bg: #14171b;
+  --diagram-stroke: #363b43;
+  --diagram-node: #1a1e23;
 }

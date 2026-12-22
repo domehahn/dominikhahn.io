@@ -39,6 +39,6 @@ test.describe('theme', () => {
     await page.goto('/');
     expect(await page.evaluate(() => (window as unknown as { __themeAtDcl: string | null }).__themeAtDcl)).toBe('dark');
     const bg = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
-    expect(bg).toBe('rgb(5, 9, 15)');
+    expect(bg).toBe('rgb(12, 14, 17)');
   });
 });

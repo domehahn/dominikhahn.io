@@ -1,6 +1,5 @@
 @import 'tailwindcss';
 @import '@fontsource-variable/inter/wght.css';
-@import '@fontsource-variable/space-grotesk/wght.css';
 @import '@fontsource-variable/jetbrains-mono/wght.css';
 @import './tokens.css';
 @import './prose.css';
@@ -9,7 +8,7 @@
 
 @theme inline {
   --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
-  --font-display: 'Space Grotesk Variable', 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
   --font-mono: 'JetBrains Mono Variable', ui-monospace, SFMono-Regular, Menlo, monospace;
 
   --color-bg: var(--bg);
@@ -55,7 +54,7 @@
   h3,
   h4 {
     font-family: var(--font-display);
-    letter-spacing: -0.02em;
+    letter-spacing: -0.025em;
     line-height: 1.15;
     text-wrap: balance;
   }
@@ -85,17 +84,16 @@
 @layer components {
   .container-page {
     width: 100%;
-    max-width: 76rem;
+    max-width: 68rem;
     margin-inline: auto;
     padding-inline: clamp(1.25rem, 4vw, 2.5rem);
   }
   .eyebrow {
-    font-family: var(--font-mono);
-    font-size: 0.75rem;
-    font-weight: 500;
-    letter-spacing: 0.14em;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
     text-transform: uppercase;
-    color: var(--accent);
+    color: var(--fg-subtle);
   }
   .btn {
     display: inline-flex;
@@ -103,8 +101,8 @@
     justify-content: center;
     gap: 0.5rem;
     min-height: 2.75rem;
-    padding: 0.625rem 1.25rem;
-    border-radius: 0.5rem;
+    padding: 0.625rem 1.375rem;
+    border-radius: 999px;
     font-weight: 600;
     font-size: 0.9375rem;
     line-height: 1.2;
@@ -150,7 +148,7 @@
   .card {
     background: var(--surface);
     border: 1px solid var(--line);
-    border-radius: 0.875rem;
+    border-radius: 0.75rem;
   }
   .card-interactive {
     transition:
@@ -168,21 +166,15 @@
     padding: 0.1875rem 0.625rem;
     border: 1px solid var(--line);
     border-radius: 999px;
-    font-family: var(--font-mono);
-    font-size: 0.75rem;
+    font-size: 0.8125rem;
     line-height: 1.4;
     color: var(--fg-muted);
-    background: var(--bg-subtle);
+    background: transparent;
     white-space: nowrap;
   }
   a.chip:hover {
     border-color: var(--accent);
     color: var(--accent);
-  }
-  .tech-grid {
-    background-image:
-      linear-gradient(to right, var(--grid) 1px, transparent 1px), linear-gradient(to bottom, var(--grid) 1px, transparent 1px);
-    background-size: 48px 48px;
   }
   .field-label {
     display: block;

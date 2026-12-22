@@ -1,12 +1,13 @@
 ---
-import { ArrowRight, Mail, ExternalLink } from '@lucide/astro';
+/**
+ * Home page: a single, calm column in the style of freelancer sites — who, what, selected work, how,
+ * and how to get in touch. All texts are editable here; no invented clients, results or metrics.
+ */
+import { ArrowRight, ArrowUpRight, Mail } from '@lucide/astro';
 import BaseLayout from '~/layouts/BaseLayout.astro';
-import ArchitectureVisual from '~/components/home/ArchitectureVisual.astro';
-import SectionHeading from '~/components/ui/SectionHeading.astro';
-import ServiceIcon from '~/components/ui/ServiceIcon.astro';
-import ProjectCard from '~/components/projects/ProjectCard.astro';
 import StatusBadge from '~/components/ui/StatusBadge.astro';
-import { services } from '~/config/services';
+import { approachDe, approachEn, services } from '~/config/services';
+import { profile } from '~/config/profile';
 import { site, type Locale } from '~/config/site';
 import { getProjects, projectUrl } from '~/lib/content';
 import { localizePath, otherLocale } from '~/i18n/routing';
@@ -18,246 +19,195 @@ export interface Props {
 const { lang } = Astro.props;
 const t = useTranslations(lang);
 const projects = await getProjects(lang);
-const spotlight = projects.find((p) => p.data.slug === 'squora');
-const candidates = projects.filter((p) => p !== spotlight);
-const featured = (candidates.some((p) => p.data.featured) ? candidates.filter((p) => p.data.featured) : candidates).slice(0, 3);
+const approach = lang === 'de' ? approachDe : approachEn;
+const contactHref = site.email ? `mailto:${site.email}` : localizePath('/contact', lang);
 
 const copy =
   lang === 'de'
     ? {
-        title: undefined,
         description:
-          'Dominik Hahn · DH Agentic Consulting: Agentic AI, Software Engineering, DevSecOps und digitale Lösungen. Eigene Produkte und Open Source.',
-        heroSub: 'Intelligente Technologien. Sichere Systeme. Innovative digitale Lösungen.',
-        heroText:
-          'Ich verbinde moderne Softwareentwicklung, agentische KI und sichere Architekturen zu Lösungen mit praktischem Nutzen — für regionale Unternehmen ebenso wie für technisch anspruchsvolle Vorhaben.',
-        expertiseEyebrow: 'Kompetenzfelder',
-        expertiseTitle: 'Vier Schwerpunkte, ein Anspruch: Technik, die trägt.',
-        projectsEyebrow: 'Success Stories',
-        projectsTitle: 'Ausgewählte Kundenprojekte',
-        spotlightEyebrow: 'Produkt-Spotlight',
-        articlesEyebrow: 'Blog',
-        articlesTitle: 'Technische Einblicke',
-        articlesText: 'Meine technischen Artikel veröffentliche ich auf AgenticStack.',
-        articlesCta: 'Zum Blog',
-        ctaEyebrow: 'Kontakt',
-        ctaTitle: 'Ein Vorhaben, eine Frage, eine Idee?',
-        ctaText:
+          'Dominik Hahn · DH Agentic Consulting: Softwareentwicklung, agentische KI und DevSecOps — pragmatisch, sicher und verständlich umgesetzt.',
+        kicker: 'Dominik Hahn · Senior DevSecOps Engineer & Softwarearchitekt',
+        title: 'Software, KI und sichere Plattformen, die im Alltag funktionieren.',
+        lead: 'Ich verbinde moderne Softwareentwicklung, agentische KI und sichere Architekturen zu Lösungen mit praktischem Nutzen — für regionale Unternehmen ebenso wie für technisch anspruchsvolle Vorhaben.',
+        primary: 'Projekt anfragen',
+        secondary: 'Leistungen',
+        servicesTitle: 'Leistungen',
+        servicesIntro: 'Vier Schwerpunkte, ein Anspruch: Technik, die trägt.',
+        workTitle: 'Ausgewählte Arbeit',
+        blogTitle: 'Blog: AgenticStack',
+        blogText: 'Technische Artikel zu Agentic Engineering, DevSecOps und Softwarearchitektur.',
+        aboutTitle: 'Über mich',
+        aboutMore: 'Mehr über mich',
+        approachTitle: 'So arbeite ich',
+        contactTitle: 'Ein Vorhaben, eine Frage, eine Idee?',
+        contactText:
           'Schreiben Sie mir kurz, worum es geht. Ich melde mich mit einer ehrlichen Einschätzung, ob und wie ich unterstützen kann.',
       }
     : {
-        title: undefined,
         description:
-          'Dominik Hahn · DH Agentic Consulting: agentic AI, software engineering, DevSecOps and digital solutions. Own products and open source.',
-        heroSub: 'Intelligent technologies. Secure systems. Innovative digital solutions.',
-        heroText:
-          'I combine modern software engineering, agentic AI and secure architectures into solutions with practical value — for regional businesses as well as technically demanding initiatives.',
-        expertiseEyebrow: 'Expertise',
-        expertiseTitle: 'Four focus areas, one standard: technology that holds up.',
-        projectsEyebrow: 'Success stories',
-        projectsTitle: 'Selected client projects',
-        spotlightEyebrow: 'Product spotlight',
-        articlesEyebrow: 'Blog',
-        articlesTitle: 'Technical insights',
-        articlesText: 'I publish my technical articles on AgenticStack.',
-        articlesCta: 'Read the blog',
-        ctaEyebrow: 'Contact',
-        ctaTitle: 'A project, a question, an idea?',
-        ctaText: 'Send me a short note about what you have in mind. I will reply with an honest assessment of whether and how I can help.',
+          'Dominik Hahn · DH Agentic Consulting: software engineering, agentic AI and DevSecOps — pragmatic, secure and easy to understand.',
+        kicker: 'Dominik Hahn · Senior DevSecOps Engineer & Software Architect',
+        title: 'Software, AI and secure platforms that work in everyday business.',
+        lead: 'I combine modern software engineering, agentic AI and secure architectures into solutions with practical value — for regional businesses as well as technically demanding initiatives.',
+        primary: 'Start a project',
+        secondary: 'Services',
+        servicesTitle: 'Services',
+        servicesIntro: 'Four focus areas, one standard: technology that holds up.',
+        workTitle: 'Selected work',
+        blogTitle: 'Blog: AgenticStack',
+        blogText: 'Technical articles on agentic engineering, DevSecOps and software architecture.',
+        aboutTitle: 'About',
+        aboutMore: 'More about me',
+        approachTitle: 'How I work',
+        contactTitle: 'A project, a question, an idea?',
+        contactText:
+          'Send me a short note about what you have in mind. I will reply with an honest assessment of whether and how I can help.',
       };
 ---
 
-<BaseLayout
-  lang={lang}
-  title={copy.title}
-  description={copy.description}
-  alternates={{ [otherLocale(lang)]: localizePath('/', otherLocale(lang)) }}
->
-  <!-- Hero -->
-  <section class="relative overflow-hidden border-b border-line" aria-labelledby="hero-title">
-    <div
-      class="tech-grid pointer-events-none absolute inset-0 [mask-image:radial-gradient(ellipse_at_70%_40%,black,transparent_75%)]"
-      aria-hidden="true"
-    ></div>
-    <div class="hero-glow pointer-events-none absolute inset-0" aria-hidden="true"></div>
-    <div class="container-page relative grid items-center gap-12 py-16 sm:py-20 lg:grid-cols-[1.1fr_0.9fr] lg:py-28">
-      <div>
-        <p class="eyebrow flex items-center gap-3">
-          <span class="inline-block h-px w-8 bg-accent" aria-hidden="true"></span>
-          {site.business} · {site.slogan}
-        </p>
-        <h1
-          id="hero-title"
-          class="mt-6 font-display text-[2.75rem] leading-[1.02] font-semibold tracking-tight text-fg sm:text-6xl lg:text-7xl"
-        >
-          Engineering the <span class="text-accent">Next Level.</span>
-        </h1>
-        <p class="mt-6 font-display text-xl font-medium text-fg sm:text-2xl">{copy.heroSub}</p>
-        <p class="mt-5 max-w-xl text-lg leading-relaxed text-fg-muted">{copy.heroText}</p>
-        <div class="mt-9 flex flex-wrap gap-3">
-          <a href={localizePath(projects.length > 0 ? '/success-stories' : '/services', lang)} class="btn btn-primary">
-            {projects.length > 0 ? t('cta.projects') : t('cta.services')}
-            <ArrowRight size={18} aria-hidden="true" />
-          </a>
-          <a href={localizePath('/contact', lang)} class="btn btn-secondary">
-            {t('cta.contact')}
-          </a>
-        </div>
+<BaseLayout lang={lang} description={copy.description} alternates={{ [otherLocale(lang)]: localizePath('/', otherLocale(lang)) }}>
+  <div class="container-page">
+    <!-- Hero -->
+    <section class="max-w-3xl pt-16 pb-20 sm:pt-24 sm:pb-28" aria-labelledby="hero-title">
+      <p class="text-sm font-medium text-fg-muted">{copy.kicker}</p>
+      <h1 id="hero-title" class="mt-5 text-4xl font-semibold tracking-tight text-fg sm:text-5xl lg:text-6xl lg:leading-[1.05]">
+        {copy.title}
+      </h1>
+      <p class="mt-6 max-w-2xl text-lg leading-relaxed text-fg-muted sm:text-xl">{copy.lead}</p>
+      <div class="mt-10 flex flex-wrap gap-3">
+        <a href={contactHref} class="btn btn-primary">
+          <Mail size={18} aria-hidden="true" />
+          {copy.primary}
+        </a>
+        <a href="#services" class="btn btn-secondary">
+          {copy.secondary}
+          <ArrowRight size={18} aria-hidden="true" />
+        </a>
       </div>
-      <div class="mx-auto w-full max-w-md lg:max-w-none">
-        <ArchitectureVisual lang={lang} />
-      </div>
-    </div>
-  </section>
+    </section>
 
-  <!-- Expertise -->
-  <section class="container-page py-20 sm:py-24" aria-labelledby="expertise-title">
-    <SectionHeading eyebrow={copy.expertiseEyebrow} title={copy.expertiseTitle} id="expertise-title" />
-    <div class="mt-12 grid gap-5 md:grid-cols-2">
-      {services.map((s, i) => (
-        <article class="card card-interactive group relative flex flex-col p-7">
-          <div class="flex items-center justify-between">
-            <ServiceIcon icon={s.icon} />
-            <span class="font-mono text-xs text-fg-subtle" aria-hidden="true">
-              0{i + 1}
-            </span>
-          </div>
-          <h3 class="mt-6 font-display text-2xl font-semibold">
-            <a
-              href={localizePath(`/services/${s.slug}`, lang)}
-              class="after:absolute after:inset-0 after:content-[''] group-hover:text-accent"
-            >
-              {s.title[lang]}
-            </a>
-          </h3>
-          <p class="mt-3 leading-relaxed text-fg-muted">{s.short[lang]}</p>
-          <ul class="mt-6 flex flex-wrap gap-2">
-            {s.topics[lang].map((topic) => (
-              <li class="chip">{topic}</li>
-            ))}
-          </ul>
-        </article>
-      ))}
-    </div>
-  </section>
-
-  <!-- SQUORA spotlight -->
-  {spotlight && (
-    <section class="border-y border-line bg-bg-subtle" aria-labelledby="spotlight-title">
-      <div class="container-page grid gap-10 py-20 sm:py-24 lg:grid-cols-[1fr_1fr] lg:items-center">
+    <!-- Services -->
+    <section id="services" class="border-t border-line py-16 sm:py-20" aria-labelledby="services-title">
+      <div class="grid gap-10 lg:grid-cols-[16rem_1fr]">
         <div>
-          <p class="eyebrow">{copy.spotlightEyebrow}</p>
-          <h2 id="spotlight-title" class="mt-3 font-display text-4xl font-semibold sm:text-5xl">
-            {spotlight.data.title}
+          <h2 id="services-title" class="text-2xl font-semibold">
+            {copy.servicesTitle}
           </h2>
-          {spotlight.data.subtitle && <p class="mt-3 font-display text-xl text-fg">{spotlight.data.subtitle}</p>}
-          <p class="mt-5 max-w-xl text-lg leading-relaxed text-fg-muted">{spotlight.data.summary ?? spotlight.data.description}</p>
-          <div class="mt-6 flex flex-wrap items-center gap-3">
-            <StatusBadge status={spotlight.data.status} lang={lang} />
-            <span class="chip">{spotlight.data.poweredByDh ? t('projects.independentApp') : t('projects.separateBrand')}</span>
-          </div>
-          {spotlight.data.poweredByDh && (
-            <p class="mt-4 font-mono text-xs tracking-[0.14em] text-fg-subtle uppercase">
-              {t('projects.poweredBy')} <span class="text-accent">{site.business}</span>
-            </p>
-          )}
-          <div class="mt-8 flex flex-wrap gap-3">
-            <a href={projectUrl(spotlight)} class="btn btn-primary">
-              {t('cta.learnMore')}
-              <ArrowRight size={18} aria-hidden="true" />
-            </a>
-            {spotlight.data.websiteUrl && (
-              <a href={spotlight.data.websiteUrl} class="btn btn-secondary" target="_blank" rel="noopener noreferrer">
-                {new URL(spotlight.data.websiteUrl).hostname}
-                <ExternalLink size={16} aria-hidden="true" />
+          <p class="mt-3 text-fg-muted">{copy.servicesIntro}</p>
+        </div>
+        <ul class="divide-y divide-line border-y border-line">
+          {services.map((s) => (
+            <li>
+              <a
+                href={localizePath(`/services/${s.slug}`, lang)}
+                class="group grid gap-1 py-6 sm:grid-cols-[1fr_auto] sm:items-start sm:gap-8"
+              >
+                <span>
+                  <span class="block text-lg font-semibold text-fg group-hover:text-accent">{s.title[lang]}</span>
+                  <span class="mt-1 block leading-relaxed text-fg-muted">{s.short[lang]}</span>
+                </span>
+                <ArrowUpRight size={20} aria-hidden="true" class="hidden text-fg-subtle group-hover:text-accent sm:block" />
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+
+    <!-- Selected work -->
+    <section class="border-t border-line py-16 sm:py-20" aria-labelledby="work-title">
+      <div class="grid gap-10 lg:grid-cols-[16rem_1fr]">
+        <h2 id="work-title" class="text-2xl font-semibold">
+          {copy.workTitle}
+        </h2>
+        <ul class="grid gap-4">
+          {projects.slice(0, 3).map((p) => (
+            <li class="card card-interactive relative p-6 sm:p-7">
+              <div class="flex flex-wrap items-center gap-3">
+                <h3 class="text-xl font-semibold">
+                  <a href={projectUrl(p)} class="after:absolute after:inset-0 after:content-['']">
+                    {p.data.title}
+                  </a>
+                </h3>
+                <StatusBadge status={p.data.status} lang={lang} />
+              </div>
+              {p.data.subtitle && <p class="mt-1 text-fg">{p.data.subtitle}</p>}
+              <p class="mt-3 leading-relaxed text-fg-muted">{p.data.description}</p>
+              {p.data.poweredByDh && (
+                <p class="mt-4 text-sm text-fg-subtle">
+                  {t('projects.independentApp')} · {t('projects.poweredBy')} {site.business}
+                </p>
+              )}
+            </li>
+          ))}
+          <li class="card card-interactive relative p-6 sm:p-7">
+            <h3 class="text-xl font-semibold">
+              <a href={site.blog.url} target="_blank" rel="noopener noreferrer" class="after:absolute after:inset-0 after:content-['']">
+                {copy.blogTitle}
+                <ArrowUpRight size={18} aria-hidden="true" class="ml-1 inline-block align-[-2px] text-fg-subtle" />
                 <span class="sr-only">{t('common.externalLink')}</span>
               </a>
-            )}
-          </div>
-        </div>
-        <div class="card relative overflow-hidden p-6 sm:p-8">
-          <div
-            class="tech-grid pointer-events-none absolute inset-0 opacity-60 [mask-image:linear-gradient(to_left,black,transparent)]"
-            aria-hidden="true"
-          />
-          <ul class="relative grid gap-4">
-            {spotlight.data.highlights.map((h, i) => (
-              <li class="flex gap-4 rounded-xl border border-line bg-bg p-5">
-                <span class="font-mono text-xs text-accent">0{i + 1}</span>
-                <span>
-                  <span class="block font-display font-semibold text-fg">{h.title}</span>
-                  {h.text && <span class="mt-1 block text-sm text-fg-muted">{h.text}</span>}
-                </span>
-              </li>
-            ))}
-          </ul>
-        </div>
+            </h3>
+            <p class="mt-3 leading-relaxed text-fg-muted">{copy.blogText}</p>
+          </li>
+        </ul>
       </div>
     </section>
-  )}
 
-  <!-- Featured success stories (hidden until at least one is published) -->
-  {featured.length > 0 && (
-    <section class="container-page py-20 sm:py-24" aria-labelledby="projects-title">
-      <div class="flex flex-wrap items-end justify-between gap-6">
-        <SectionHeading eyebrow={copy.projectsEyebrow} title={copy.projectsTitle} id="projects-title" />
-        <a href={localizePath('/success-stories', lang)} class="inline-flex items-center gap-1.5 font-semibold text-accent hover:underline">
-          {t('cta.allProjects')}
-          <ArrowRight size={16} aria-hidden="true" />
-        </a>
-      </div>
-      <div class="mt-12 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-        {featured.map((project) => (
-          <ProjectCard project={project} />
-        ))}
-      </div>
-    </section>
-  )}
-
-  <!-- Blog (external: AgenticStack) -->
-  <section class="border-t border-line" aria-labelledby="articles-title">
-    <div class="container-page flex flex-col gap-8 py-20 sm:py-24 lg:flex-row lg:items-end lg:justify-between">
-      <div class="max-w-2xl">
-        <SectionHeading eyebrow={copy.articlesEyebrow} title={copy.articlesTitle} id="articles-title" />
-        <p class="mt-5 text-lg leading-relaxed text-fg-muted">{copy.articlesText}</p>
-        <p class="mt-2 font-mono text-sm text-fg-subtle" lang="en">
-          {site.blog.name} · {site.blog.tagline}
-        </p>
-      </div>
-      <a href={site.blog.url} class="btn btn-secondary self-start lg:self-auto" target="_blank" rel="noopener noreferrer">
-        {copy.articlesCta}
-        <ExternalLink size={16} aria-hidden="true" />
-        <span class="sr-only">{t('common.externalLink')}</span>
-      </a>
-    </div>
-  </section>
-
-  <!-- Contact CTA -->
-  <section class="container-page pb-4" aria-labelledby="cta-title">
-    <div class="card relative overflow-hidden px-7 py-12 sm:px-12 sm:py-16">
-      <div
-        class="tech-grid pointer-events-none absolute inset-0 [mask-image:linear-gradient(to_left,black,transparent_70%)]"
-        aria-hidden="true"
-      ></div>
-      <div class="relative max-w-2xl">
-        <p class="eyebrow">{copy.ctaEyebrow}</p>
-        <h2 id="cta-title" class="mt-3 font-display text-3xl font-semibold sm:text-4xl">
-          {copy.ctaTitle}
+    <!-- About -->
+    <section class="border-t border-line py-16 sm:py-20" aria-labelledby="about-title">
+      <div class="grid gap-10 lg:grid-cols-[16rem_1fr]">
+        <h2 id="about-title" class="text-2xl font-semibold">
+          {copy.aboutTitle}
         </h2>
-        <p class="mt-4 text-lg leading-relaxed text-fg-muted">{copy.ctaText}</p>
-        <a href={localizePath('/contact', lang)} class="btn btn-primary mt-8">
-          <Mail size={18} aria-hidden="true" />
-          {t('cta.contact')}
-        </a>
+        <div class="max-w-2xl">
+          <p class="text-lg leading-relaxed text-fg">{profile.intro[lang][0]}</p>
+          <p class="mt-4 leading-relaxed text-fg-muted">{profile.intro[lang][2]}</p>
+          <p class="mt-4 text-sm text-fg-subtle" lang="en">
+            {profile.credentials.join(' · ')}
+          </p>
+          <a href={localizePath('/about', lang)} class="mt-6 inline-flex items-center gap-1.5 font-semibold text-accent hover:underline">
+            {copy.aboutMore}
+            <ArrowRight size={16} aria-hidden="true" />
+          </a>
+        </div>
       </div>
-    </div>
-  </section>
-</BaseLayout>
+    </section>
 
-<style>
-  .hero-glow {
-    background:
-      radial-gradient(40rem 24rem at 80% 30%, var(--glow), transparent 70%),
-      radial-gradient(30rem 20rem at 10% 90%, var(--glow), transparent 70%);
-  }
-</style>
+    <!-- Approach -->
+    <section class="border-t border-line py-16 sm:py-20" aria-labelledby="approach-title">
+      <div class="grid gap-10 lg:grid-cols-[16rem_1fr]">
+        <h2 id="approach-title" class="text-2xl font-semibold">
+          {copy.approachTitle}
+        </h2>
+        <ol class="grid gap-8 sm:grid-cols-2">
+          {approach.map((step, i) => (
+            <li>
+              <p class="text-sm font-semibold text-accent">0{i + 1}</p>
+              <h3 class="mt-2 text-lg font-semibold">{step.title}</h3>
+              <p class="mt-1 leading-relaxed text-fg-muted">{step.text}</p>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
+
+    <!-- Contact -->
+    <section class="border-t border-line py-16 sm:py-24" aria-labelledby="contact-title">
+      <div class="max-w-2xl">
+        <h2 id="contact-title" class="text-3xl font-semibold sm:text-4xl">
+          {copy.contactTitle}
+        </h2>
+        <p class="mt-4 text-lg leading-relaxed text-fg-muted">{copy.contactText}</p>
+        <div class="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
+          <a href={contactHref} class="btn btn-primary">
+            <Mail size={18} aria-hidden="true" />
+            {copy.primary}
+          </a>
+          {site.email && <span class="text-fg-muted">{site.email}</span>}
+        </div>
+      </div>
+    </section>
+  </div>
+</BaseLayout>
